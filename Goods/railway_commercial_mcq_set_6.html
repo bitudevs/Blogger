@@ -1,92 +1,64 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Commercial Question Bank – Indian Railways | Set 6</title>
-<style>
-:root{color-scheme:light;--navy:#205879;--blue:#205879;--pale:#eff4f9;--line:#e4e8ec;--green:#27b36a}
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5f7;color:#252525;font-family:Arial,Helvetica,sans-serif;line-height:1.55}
-.wrap{width:min(100%,900px);margin:0 auto;padding:18px 14px 36px}
-.top{background:var(--navy);color:#fff;text-align:center;border-radius:18px 18px 0 0;padding:38px 24px 34px}
-h1{max-width:760px;margin:0 auto 16px;font-size:clamp(25px,4.5vw,38px);line-height:1.45;font-weight:750}
-.sub{color:#e2edf4;margin:0;font-size:clamp(16px,2.6vw,22px)}
-.status{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px}
-#timer{display:inline-block;color:var(--navy);background:#fff;border-radius:999px;padding:12px 34px;min-width:150px;font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums}
-.progress{height:10px;background:#d9e4e9;border-radius:99px;overflow:hidden;margin:22px 10px 0}
-#bar{height:100%;width:0%;background:var(--green);transition:width .2s}
-#quiz{background:#fff;padding:12px 34px 20px}
-.question{background:#fff;padding:26px 0 30px;margin:0;border:0;border-bottom:1px solid var(--line)}
-.qtitle{color:var(--blue);font-weight:750;font-size:clamp(19px,3vw,27px);line-height:1.5;margin:0 0 16px}
-.qnum{color:var(--blue);margin-right:5px}
-.option{display:flex;gap:15px;align-items:center;padding:16px 20px;min-height:72px;margin:10px 0;background:var(--pale);border:1px solid transparent;border-radius:14px;cursor:pointer;font-size:clamp(17px,2.7vw,24px)}
-.option:hover{background:#e8f0f8;border-color:#c7d8e8}
-.option:has(input:checked){background:#e5eef7;border-color:var(--blue)}
-.option input{flex:0 0 auto;width:22px;height:22px;margin:0 2px 0 0;accent-color:var(--blue)}
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0}
-button{border:0;border-radius:9px;padding:14px 22px;font-weight:700;cursor:pointer;font-size:16px}
-#submit{background:var(--navy);color:#fff}
-#reset{background:#e2e8f0;color:#172033}
-button:disabled{opacity:.6;cursor:not-allowed}
-#result{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
-#result h2{margin-top:0;color:var(--navy)}
-.review{border-top:1px solid var(--line);padding:12px 0}
-.correct{color:#15803d;font-weight:700}.wrong{color:#b91c1c;font-weight:700}
-.note{color:#64748b;font-size:13px;text-align:center;margin-top:18px}
-@media(max-width:560px){.wrap{padding:14px 12px 30px}.top{padding:34px 18px 28px}#quiz{padding:8px 20px 16px}.question{padding:24px 0 28px}.option{min-height:68px;padding:14px 16px}}
-@media print{body{background:#fff}.actions{display:none}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="top">
-<h1>Commercial Question Bank –<br>Indian Railways</h1>
-<p class="sub">MDZRTI-UDZ NWR Style | Set 6</p>
-<div class="status"><span id="timer" aria-live="off">10:00</span></div>
-<div class="progress" aria-label="Answer progress"><div id="bar"></div></div>
-</header>
-<form id="quiz" autocomplete="off"></form>
-<div class="actions"><button id="submit" type="button">Submit Test</button><button id="reset" type="button">Restart Test</button></div>
-<section id="result" aria-live="polite"></section>
-<p class="note">25 questions · 10 minutes · 1 mark each. The test submits automatically when time expires. Answers are evaluated in this browser and are not sent to a server.</p>
-</div>
-<script>
-const questions = [{"q": "When execess detention of a wagon is more than 48 hrs and upto 72 hrs beyond the permissible free time, then demurrage charge per wagon per hour or part of an hour is ____", "o": ["Base Rate + 25%", "Base Rate + 50%", "Twice of Base Rate", "Thrice of Base Rate"], "a": 2}, {"q": "When execess detention of a wagon is more than 72 hrs beyond the permissible free time, then demurrage charge per wagon per hour or part of an hour is ____", "o": ["Base Rate + 25%", "Base Rate + 50%", "Twice of Base Rate", "Thrice of Base Rate"], "a": 3}, {"q": "Penal Demurrage charge upto maximum ___ times of the normal charges can be levied.", "o": ["2", "4", "6", "10"], "a": 2}, {"q": "While implementing Penal Demurrage charges, ___ hours advance notice shall be given to the freight customer.", "o": ["12", "24", "36", "48"], "a": 1}, {"q": "Free time for loading/unloading of standard BCN /BCNA rake is ___ hours.", "o": ["5", "7", "9", "11"], "a": 2}, {"q": "Free time for loading/unloading of standard BCNHL Rake is ___ hours.", "o": ["7", "9", "11", "12"], "a": 2}, {"q": "Free time for loading/unloading of Live Stock is ___ hours.", "o": ["3", "4", "6", "9"], "a": 1}, {"q": "Wharfage is levied for _______ beyond the free time.", "o": ["Detention of wagons", "Non-removal of goods from station premises", "Goods loaded in a private siding", "None of these"], "a": 1}, {"q": "Wharfage charges are not collected on ___ National holidays.", "o": ["Independence day", "Republic day", "Gandhi Jayanti", "All  these"], "a": 3}, {"q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह I के रूप में िगीकृत सकया गया है जहां प्रसत माह___ For levy of wharfage, stations are classified as Group–I where average number of rakes dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 0}, {"q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह II के रूप में िगीकृत सकया गया है जहां प्रसत माह For levy of wharfage, stations are classified as Group–II where average number of rakes dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 1}, {"q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह III के रूप में िगीकृत सकया गया है जहां प्रसत For levy of wharfage, stations are classified as Group–III where average number of rakes is dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 2}, {"q": "िमूह-I स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-I station premises is___ working hrs.", "o": ["12", "15", "30", "72"], "a": 0}, {"q": "िमूह-II स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-II station premises is ___ working hrs.", "o": ["12", "15", "30", "72"], "a": 1}, {"q": "िमूह-III स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-III station premises is __ working hrs.", "o": ["12", "15", "30", "72"], "a": 3}, {"q": "ग्रुप-I स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____रु है. Wharfage Charges at Group-I station per wagon per hour or part there of is Rs.__", "o": ["50", "75", "120", "150"], "a": 3}, {"q": "ग्रुप-II स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____ रु है. Wharfage Charges at Group-II station per wagon per hour or part thereof is Rs.__", "o": ["50", "75", "120", "150"], "a": 2}, {"q": "ग्रुप-III स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____रु है. Wharfage charge at Group-III stations per wagon per hour or part there of is Rs._", "o": ["50", "75", "120", "150"], "a": 1}, {"q": "______ is authorized to grant permission for advance stacking up to a maximum period of five days.", "o": ["Sr.DOM", "DRM", "ADRM", "Sr.DCM"], "a": 3}, {"q": "For advance stacking period beyond 10 days, permission can be granted by ____ on recommendation of PCCM & PCOM.", "o": ["AGM", "GM", "MT", "AMC"], "a": 1}, {"q": "In case advance stacking permission has been granted, cancellation of indents will not be possible up to __ days from the time of advance stacking permission.", "o": ["10", "15", "20", "30"], "a": 1}, {"q": "Customer has to submit the application for waiver of demurrage/wharfage charges within ___ days from the accrual of those charges.", "o": ["3", "5", "7", "10"], "a": 3}, {"q": "A maximum of ____ appeals can be made against decision of lower authority for waiver of Demurrage Charges.", "o": ["2", "3", "4", "5"], "a": 0}, {"q": "In case of shortage in the number of packages ________ message is issued.", "o": ["DDPC", "XR message", "DDM", "Sale notice"], "a": 2}, {"q": "In case of damage of goods due to wet ______ is issued.", "o": ["DDPC", "XR message", "DDM", "Sale notice"], "a": 0}];
-const form=document.getElementById('quiz'),result=document.getElementById('result');
-const timerEl=document.getElementById('timer'),bar=document.getElementById('bar');
-let remaining=600,interval=null,finished=false;
-function render(){
- form.innerHTML=questions.map((item,i)=>`<section class="question"><p class="qtitle"><span class="qnum">Q${i+1}.</span>${item.q}</p>${item.o.map((opt,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span>${String.fromCharCode(65+j)}. ${opt}</span></label>`).join('')}</section>`).join('');
- form.addEventListener('change',updateProgress);updateProgress();
-}
-function updateProgress(){
- const count=questions.reduce((n,_,i)=>n+(form.querySelector(`input[name="q${i}"]:checked`)?1:0),0);
- bar.style.width=(count/questions.length*100)+'%';
-}
-function showTime(){
- const m=Math.floor(remaining/60),s=remaining%60;
- timerEl.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}
-function submitTest(auto=false){
- if(finished)return;finished=true;clearInterval(interval);
- const answers=questions.map((_,i)=>{const el=form.querySelector(`input[name="q${i}"]:checked`);return el?Number(el.value):null});
- const score=answers.reduce((n,a,i)=>n+(a===questions[i].a?1:0),0);
- form.querySelectorAll('input').forEach(el=>el.disabled=true);
- document.getElementById('submit').disabled=true;
- result.style.display='block';
- result.innerHTML=`<h2>Test submitted${auto?' automatically':''}</h2><p><strong>Score: ${score} / 25</strong> · Correct: ${score} · Incorrect/unanswered: ${25-score}</p><h3>Answer review</h3>${questions.map((item,i)=>{const ok=answers[i]===item.a;const your=answers[i]===null?'Not answered':`${String.fromCharCode(65+answers[i])}. ${item.o[answers[i]]}`;return `<div class="review"><strong>Q${i+1}. ${item.q}</strong><br>Your answer: ${your} — <span class="${ok?'correct':'wrong'}">${ok?'Correct':'Incorrect'}</span><br>Correct answer: <strong>${String.fromCharCode(65+item.a)}. ${item.o[item.a]}</strong></div>`}).join('')}`;
- result.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function start(){
- remaining=600;finished=false;result.style.display='none';result.innerHTML='';
- document.getElementById('submit').disabled=false;
- form.querySelectorAll('input').forEach(el=>{el.disabled=false;el.checked=false});
- updateProgress();showTime();clearInterval(interval);
- interval=setInterval(()=>{remaining--;showTime();if(remaining<=0)submitTest(true)},1000);
-}
-document.getElementById('submit').addEventListener('click',()=>submitTest(false));
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Restart the test? Your current answers will be cleared.'))start()});
-render();start();
-</script>
-</body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commercial Question Bank – Indian Railways | Set 6</title><style>
+*{box-sizing:border-box}:root{color-scheme:light}
+body{margin:0;background:#f0fdfa;color:#134e4a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:auto;padding:10px}
+header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border-radius:16px;padding:12px 16px}
+h1{font-size:19px;margin:0;line-height:1.3}header p{margin:2px 0 0;font-size:14px}
+#timer{position:sticky;top:0;z-index:5;background:#0f766e;color:#fff;border-radius:10px;margin:8px 0;padding:8px 16px;font-weight:600;font-variant-numeric:tabular-nums}
+#timer.warn{background:#dc2626}
+.card{background:#fff;border:1px solid #ccfbf1;border-radius:16px;box-shadow:0 4px 14px rgba(13,148,136,.08);padding:14px;margin-bottom:12px}
+#qbody{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:360px;overflow-y:auto}
+.num{font-weight:700;color:#0f766e;margin-right:6px}
+.pi img{vertical-align:middle;margin-right:4px;mix-blend-mode:multiply;max-width:100%;object-fit:contain}
+.opt{display:flex;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:9px 12px;margin-top:8px}
+button{border:0;border-radius:10px;font:inherit;cursor:pointer}
+button.opt{border:2px solid #e2e8f0;border-radius:12px}button.opt:hover{border-color:#14b8a6}
+button.opt.sel{background:#ccfbf1;border-color:#0d9488}
+.nav{display:flex;justify-content:space-between;padding-top:12px}
+.btn{padding:10px 22px;background:#e2e8f0;color:#134e4a;font-weight:600}
+.next{background:#0d9488;color:#fff}.next:hover:enabled{background:#0f766e}
+.btn:disabled{opacity:.45;cursor:default}
+#pal{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:6px;justify-content:start}
+@media(min-width:600px){#pal{grid-template-columns:repeat(auto-fill,44px)}}
+#pal button{height:40px;background:#e2e8f0;color:#134e4a;border:2px solid #e2e8f0}
+#pal button.done{background:#ccfbf1;border-color:#0d9488}
+#pal button.cur{background:#0d9488;border-color:#0d9488;color:#fff}
+.sub{background:#059669;color:#fff;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:12px}
+.stats b{display:block;font-size:26px}
+.opt.ok{background:#ecfdf5;border-color:#059669}.opt.bad{background:#fef2f2;border-color:#dc2626}
+.tag{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.un{border:2px solid #94a3b8}h2{color:#0f766e;font-size:18px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Commercial Question Bank – Indian Railways</h1><p>MDZRTI-UDZ NWR Style | Set 6</p></header>
+<div id="quiz"><div id="timer" role="timer"></div>
+<section class="card"><div id="qbody"></div><div class="nav"><button class="btn" id="prev">Previous</button><button class="btn next" id="next">Next</button></div></section>
+<section class="card"><div id="pal"></div><button class="btn sub" id="sub">Submit</button></section></div>
+<div id="res" hidden><section class="card" style="margin-top:12px"><h2 id="score"></h2><div class="stats" id="stats"></div><button class="btn next" id="again">Retake</button></section><div id="review"></div></div>
+</main><script>
+const Q=[{"n": 1, "q": "When execess detention of a wagon is more than 48 hrs and upto 72 hrs beyond the permissible free time, then demurrage charge per wagon per hour or part of an hour is ____", "o": ["Base Rate + 25%", "Base Rate + 50%", "Twice of Base Rate", "Thrice of Base Rate"], "a": 2}, {"n": 2, "q": "When execess detention of a wagon is more than 72 hrs beyond the permissible free time, then demurrage charge per wagon per hour or part of an hour is ____", "o": ["Base Rate + 25%", "Base Rate + 50%", "Twice of Base Rate", "Thrice of Base Rate"], "a": 3}, {"n": 3, "q": "Penal Demurrage charge upto maximum ___ times of the normal charges can be levied.", "o": ["2", "4", "6", "10"], "a": 2}, {"n": 4, "q": "While implementing Penal Demurrage charges, ___ hours advance notice shall be given to the freight customer.", "o": ["12", "24", "36", "48"], "a": 1}, {"n": 5, "q": "Free time for loading/unloading of standard BCN /BCNA rake is ___ hours.", "o": ["5", "7", "9", "11"], "a": 2}, {"n": 6, "q": "Free time for loading/unloading of standard BCNHL Rake is ___ hours.", "o": ["7", "9", "11", "12"], "a": 2}, {"n": 7, "q": "Free time for loading/unloading of Live Stock is ___ hours.", "o": ["3", "4", "6", "9"], "a": 1}, {"n": 8, "q": "Wharfage is levied for _______ beyond the free time.", "o": ["Detention of wagons", "Non-removal of goods from station premises", "Goods loaded in a private siding", "None of these"], "a": 1}, {"n": 9, "q": "Wharfage charges are not collected on ___ National holidays.", "o": ["Independence day", "Republic day", "Gandhi Jayanti", "All  these"], "a": 3}, {"n": 10, "q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह I के रूप में िगीकृत सकया गया है जहां प्रसत माह___ For levy of wharfage, stations are classified as Group–I where average number of rakes dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 0}, {"n": 11, "q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह II के रूप में िगीकृत सकया गया है जहां प्रसत माह For levy of wharfage, stations are classified as Group–II where average number of rakes dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 1}, {"n": 12, "q": "थिान शुल्क लगाने के सलए स्टेशनोां को िमूह III के रूप में िगीकृत सकया गया है जहां प्रसत For levy of wharfage, stations are classified as Group–III where average number of rakes is dealt per month is ____", "o": ["More than 12", "7 to 12", "Less than 7", "None"], "a": 2}, {"n": 13, "q": "िमूह-I स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-I station premises is___ working hrs.", "o": ["12", "15", "30", "72"], "a": 0}, {"n": 14, "q": "िमूह-II स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-II station premises is ___ working hrs.", "o": ["12", "15", "30", "72"], "a": 1}, {"n": 15, "q": "िमूह-III स्टेशन पररिर िे माल हटाने के सलए अनुमत खाली िमय__कायम घांटे है. Permissible free time for removal of goods from Group-III station premises is __ working hrs.", "o": ["12", "15", "30", "72"], "a": 3}, {"n": 16, "q": "ग्रुप-I स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____रु है. Wharfage Charges at Group-I station per wagon per hour or part there of is Rs.__", "o": ["50", "75", "120", "150"], "a": 3}, {"n": 17, "q": "ग्रुप-II स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____ रु है. Wharfage Charges at Group-II station per wagon per hour or part thereof is Rs.__", "o": ["50", "75", "120", "150"], "a": 2}, {"n": 18, "q": "ग्रुप-III स्टेशनोां पर थिान शुल्क प्रसत माल सडब्बा प्रसत घांटे या उिका भाग____रु है. Wharfage charge at Group-III stations per wagon per hour or part there of is Rs._", "o": ["50", "75", "120", "150"], "a": 1}, {"n": 19, "q": "______ is authorized to grant permission for advance stacking up to a maximum period of five days.", "o": ["Sr.DOM", "DRM", "ADRM", "Sr.DCM"], "a": 3}, {"n": 20, "q": "For advance stacking period beyond 10 days, permission can be granted by ____ on recommendation of PCCM & PCOM.", "o": ["AGM", "GM", "MT", "AMC"], "a": 1}, {"n": 21, "q": "In case advance stacking permission has been granted, cancellation of indents will not be possible up to __ days from the time of advance stacking permission.", "o": ["10", "15", "20", "30"], "a": 1}, {"n": 22, "q": "Customer has to submit the application for waiver of demurrage/wharfage charges within ___ days from the accrual of those charges.", "o": ["3", "5", "7", "10"], "a": 3}, {"n": 23, "q": "A maximum of ____ appeals can be made against decision of lower authority for waiver of Demurrage Charges.", "o": ["2", "3", "4", "5"], "a": 0}, {"n": 24, "q": "In case of shortage in the number of packages ________ message is issued.", "o": ["DDPC", "XR message", "DDM", "Sale notice"], "a": 2}, {"n": 25, "q": "In case of damage of goods due to wet ______ is issued.", "o": ["DDPC", "XR message", "DDM", "Sale notice"], "a": 0}],TOTAL=Q.length*24,$=id=>document.getElementById(id);
+let cur,ans,end,tick,armed;
+const L='abcd',qh=q=>`<div><span class="num">${q.n}.</span>${q.q}</div>`;
+function show(i){cur=i;const q=Q[i];
+$('qbody').innerHTML=qh(q)+q.o.map((o,j)=>`<button class="opt${ans[i]===j?' sel':''}" aria-pressed="${ans[i]===j}" data-j="${j}"><span>${L[j]}.</span><span>${o}</span></button>`).join('');
+$('qbody').scrollTop=0;$('prev').disabled=i===0;$('next').disabled=i===Q.length-1;paint()}
+function paint(){[...$('pal').children].forEach((b,i)=>b.className=i===cur?'cur':ans[i]!=null?'done':'')}
+function time(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+$('timer').textContent=`Time left ${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+$('timer').classList.toggle('warn',s<=60);if(!s)submit()}
+function disarm(){clearTimeout(armed);armed=0;$('sub').textContent='Submit'}
+function start(){ans=[];end=Date.now()+TOTAL*1000;$('res').hidden=true;$('quiz').hidden=false;disarm();show(0);time();tick=setInterval(time,500);scrollTo(0,0)}
+function submit(){clearInterval(tick);disarm();let c=0,w=0,s=0,u=0;
+$('review').innerHTML=Q.map((q,i)=>{const a=ans[i],un=q.a<0;un?u++:a==null?s++:a===q.a?c++:w++;
+return `<section class="card${un?' un':''}">${qh(q)}${q.o.map((o,j)=>{const ok=j===q.a,me=j===a;return `<div class="opt${ok?' ok':me&&!un?' bad':me?' sel':''}"><span>${L[j]}.</span><span>${o}</span><span class="tag">${me?'Your answer':ok?'Correct':''}</span></div>`}).join('')}<div>${un?'Unscored':a==null?'Skipped':a===q.a?'Correct':'Wrong'}</div></section>`}).join('');
+$('score').textContent=`Score: ${c} / ${Q.length-u}`;
+$('stats').innerHTML=[['Correct',c,'#059669'],['Wrong',w,'#dc2626'],['Skipped',s,'#64748b'],['Unscored',u,'#64748b']].map(x=>`<div style="color:${x[2]}"><b>${x[1]}</b>${x[0]}</div>`).join('');
+$('quiz').hidden=true;$('res').hidden=false;scrollTo(0,0)}
+Q.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>show(i);$('pal').append(b)});
+$('qbody').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;ans[cur]=+b.dataset.j;const t=$('qbody').scrollTop;show(cur);$('qbody').scrollTop=t};
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
+$('sub').onclick=()=>{if(armed)return submit();$('sub').textContent='Tap again to submit';armed=setTimeout(disarm,3000)};
+$('again').onclick=start;start();
+</script></body></html>
