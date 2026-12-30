@@ -5,139 +5,480 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commercial Question Bank – Indian Railways | Set 1</title>
 <style>
-  :root { color-scheme:light; --navy:#205879; --blue:#205879; --pale:#eff4f9; --line:#e4e8ec; --green:#27b36a; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:#f3f5f7; color:#252525; font-family:Arial,Helvetica,sans-serif; line-height:1.55; }
-  .wrap { width:min(100%,900px); margin:0 auto; padding:18px 14px 36px; }
-  .top { background:var(--navy); color:#fff; text-align:center; border-radius:18px 18px 0 0; padding:38px 24px 34px; }
-  h1 { max-width:760px; margin:0 auto 16px; font-size:clamp(25px,4.5vw,38px); line-height:1.45; font-weight:750; }
-  .sub { color:#e2edf4; margin:0; font-size:clamp(16px,2.6vw,22px); }
-  .status { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; margin-top:22px; }
-  .pill { display:none; }
-  #timer { display:inline-block; color:var(--navy); background:#fff; border-radius:999px; padding:12px 34px; min-width:150px; font-size:clamp(24px,4vw,34px); font-weight:800; letter-spacing:2px; font-variant-numeric:tabular-nums; }
-  .progress { height:10px; background:#d9e4e9; border-radius:99px; overflow:hidden; margin:22px 10px 0; }
-  #bar { height:100%; width:0%; background:var(--green); transition:width .2s; }
-  #quiz { background:#fff; padding:12px 34px 20px; }
-  .question { background:#fff; padding:26px 0 30px; margin:0; border:0; border-bottom:1px solid var(--line); border-radius:0; }
-  .qtitle { color:var(--blue); font-weight:750; font-size:clamp(19px,3vw,27px); line-height:1.5; margin:0 0 16px; }
-  .qnum { color:var(--blue); margin-right:5px; }
-  .option { display:flex; gap:15px; align-items:center; padding:16px 20px; min-height:72px; margin:10px 0; background:var(--pale); border:1px solid transparent; border-radius:14px; cursor:pointer; font-size:clamp(17px,2.7vw,24px); }
-  .option:hover { background:#e8f0f8; border-color:#c7d8e8; }
-  .option:has(input:checked) { background:#e5eef7; border-color:var(--blue); }
-  .option input { flex:0 0 auto; width:22px; height:22px; margin:0 2px 0 0; accent-color:var(--blue); }
-  .option span strong { font-weight:400; }
-  .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:22px 0; }
-  button { border:0; border-radius:9px; padding:14px 22px; font-weight:700; cursor:pointer; font-size:16px; }
-  #submit { background:var(--navy); color:#fff; }
-  #reset { background:#e2e8f0; color:#172033; }
-  button:disabled { opacity:.6; cursor:not-allowed; }
-  #result { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:18px; }
-  #result h2 { margin-top:0; color:var(--navy); }
-  .review { border-top:1px solid var(--line); padding:12px 0; }
-  .correct { color:#15803d; font-weight:700; }
-  .wrong { color:#b91c1c; font-weight:700; }
-  .note { color:#64748b; font-size:13px; text-align:center; margin-top:18px; }
-  @media (max-width:560px) {
-    .wrap { padding:14px 12px 30px; }
-    .top { padding:34px 18px 28px; }
-    #quiz { padding:8px 20px 16px; }
-    .question { padding:24px 0 28px; }
-    .option { min-height:68px; padding:14px 16px; }
+  :root {
+    --bg: #f0fdfa;
+    --text: #134e4a;
+    --muted: #64748b;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --teal-light: #14b8a6;
+    --card-border: #ccfbf1;
+    --opt-bg: #f8fafc;
+    --opt-border: #e2e8f0;
+    --opt-selected: #ccfbf1;
+    --grey-btn: #e2e8f0;
+    --submit: #059669;
+    --warn: #dc2626;
+    --correct-fg: #059669;
+    --correct-bg: #ecfdf5;
+    --wrong-fg: #dc2626;
+    --wrong-bg: #fef2f2;
+    --unscored: #94a3b8;
   }
-  @media print { body { background:#fff; } .actions { display:none; } }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 16px 12px 40px; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    color: #fff;
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+  }
+  .header h1 { margin: 0 0 6px; font-size: clamp(20px, 4vw, 28px); line-height: 1.35; }
+  .header .meta { margin: 0; opacity: .92; font-size: 15px; }
+
+  /* Sticky timer */
+  .timer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    box-shadow: 0 2px 8px rgba(15, 118, 110, .08);
+  }
+  .timer-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--teal-dark); }
+  #timer { font-variant-numeric: tabular-nums; font-size: 18px; }
+  .timer-bar.warn #timer { color: var(--warn); }
+  .progress { height: 8px; background: #ccfbf1; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  #timerFill { height: 100%; width: 100%; background: var(--teal-dark); transition: width 1s linear, background .3s; }
+  .timer-bar.warn #timerFill { background: var(--warn); }
+
+  /* Cards */
+  .card {
+    background: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, .08);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .qno { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+  .qtext { color: var(--text); font-size: clamp(17px, 2.6vw, 20px); font-weight: 700; margin: 0 0 16px; line-height: 1.5; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--opt-bg);
+    border: 2px solid var(--opt-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .option:hover { border-color: var(--teal-light); }
+  .option.selected { background: var(--opt-selected); border-color: var(--teal); }
+  .option input { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); flex: 0 0 auto; }
+
+  /* Buttons */
+  button { font-family: inherit; cursor: pointer; border: 0; border-radius: 10px; font-weight: 700; font-size: 16px; padding: 12px 20px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--card-border); }
+  #prevBtn { background: var(--grey-btn); color: var(--text); }
+  #nextBtn { background: var(--teal); color: #fff; }
+  #prevBtn:hover:not(:disabled) { background: #cbd5e1; }
+  #nextBtn:hover:not(:disabled) { background: var(--teal-dark); }
+
+  /* Palette */
+  .palette-card h2 { margin: 0 0 12px; font-size: 16px; color: var(--teal-dark); }
+  .palette { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .pbtn {
+    width: calc((100% - 48px) / 7);
+    max-width: 52px;
+    aspect-ratio: 1 / 1;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: var(--grey-btn);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    border: 2px solid transparent;
+  }
+  .pbtn.answered { background: #ccfbf1; border-color: var(--teal); color: var(--teal-dark); }
+  .pbtn.current { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .submit-row { display: flex; justify-content: flex-start; margin-top: 16px; }
+  #submitBtn { background: var(--submit); color: #fff; }
+  #submitBtn:hover:not(:disabled) { filter: brightness(.94); }
+
+  /* Results */
+  #results { display: none; }
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+  .stat { border-radius: 12px; padding: 12px; text-align: center; border: 1px solid var(--card-border); background: #fff; }
+  .stat .num { font-size: 26px; font-weight: 800; }
+  .stat .lbl { font-size: 13px; color: var(--muted); }
+  .stat.c .num { color: var(--correct-fg); }
+  .stat.w .num { color: var(--wrong-fg); }
+  .stat.s .num { color: var(--muted); }
+  .stat.u .num { color: var(--unscored); }
+  .score-total { font-size: 18px; font-weight: 700; margin: 6px 0 0; }
+  #retakeBtn { background: var(--teal); color: #fff; margin-top: 8px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+  .filter { background: var(--grey-btn); color: var(--text); padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+  .filter.active { background: var(--teal); color: #fff; }
+
+  .rev {
+    border: 1px solid var(--opt-border);
+    border-left: 5px solid var(--unscored);
+    border-radius: 12px;
+    background: #fff;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .rev.correct { border-left-color: var(--correct-fg); }
+  .rev.incorrect { border-left-color: var(--wrong-fg); }
+  .rev.skipped { border-left-color: var(--unscored); }
+  .rev-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 14px; cursor: pointer; background: #fff;
+  }
+  .rev-head:hover { background: var(--opt-bg); }
+  .rev-title { font-weight: 700; font-size: 15px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.correct { color: var(--correct-fg); background: var(--correct-bg); }
+  .badge.incorrect { color: var(--wrong-fg); background: var(--wrong-bg); }
+  .badge.skipped { color: var(--muted); background: #f1f5f9; }
+  .badge.unscored { color: #475569; background: #f1f5f9; }
+  .rev-body { display: none; padding: 4px 14px 14px; border-top: 1px solid var(--opt-border); }
+  .rev.open .rev-body { display: block; }
+  .rev-body .qtext { font-size: 16px; margin-top: 10px; }
+  .ropt {
+    border: 2px solid var(--opt-border); background: var(--opt-bg);
+    border-radius: 12px; padding: 10px 12px; margin: 6px 0; font-size: 15px;
+  }
+  .ropt.is-correct { border-color: var(--correct-fg); background: var(--correct-bg); color: var(--correct-fg); font-weight: 700; }
+  .ropt.is-wrong { border-color: var(--wrong-fg); background: var(--wrong-bg); color: var(--wrong-fg); font-weight: 700; }
+  .ans-note { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .empty { color: var(--muted); text-align: center; padding: 16px; }
+
+  .footnote { color: var(--muted); font-size: 13px; text-align: center; margin-top: 14px; }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 10px 10px 30px; }
+    .card { padding: 16px; }
+    .pbtn { min-width: 0; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <h1>Commercial Question Bank –<br> Indian Railways</h1>
-    <p class="sub">MDZRTI-UDZ NWR Style | Set 1</p>
-    <div class="status">
-      <span class="pill">Questions: 25</span>
-      <span class="pill">Answered: <span id="answered">0</span>/25</span>
-      <span id="timer" aria-live="off">10:00</span>
-    </div>
-    <div class="progress" aria-label="Answer progress"><div id="bar"></div></div>
-  </header>
-  <form id="quiz" autocomplete="off"></form>
-  <div class="actions">
-    <button id="submit" type="button">Submit Test</button>
-    <button id="reset" type="button">Restart Test</button>
-  </div>
-  <section id="result" aria-live="polite"></section>
-  <p class="note">The test submits automatically when the 10-minute timer reaches zero. Your answers are evaluated in this browser; no data is sent to a server.</p>
-</div>
-<script>
-const questions = [{"q": "Stationary staff is permitted to have private cash up to Rs. _____.", "o": ["500", "750", "1,500", "2,000"], "a": 1}, {"q": "T.R.C. stands for _____.", "o": ["Traffic Rates Circular", "Through Rate Circular", "Trains Rates Circular", "Terminal Rates Circular"], "a": 1}, {"q": "Through Rate Circulars are issued by _____.", "o": ["PCOM", "CCO", "PCCM", "PFA"], "a": 2}, {"q": "IRCA stands for _____.", "o": ["Indian Railway Conference Association", "Indian Railway Commercial Association", "Indian Railway Conference Assembly", "Indian Railway Commercial Assembly"], "a": 0}, {"q": "Goods Tariff Part I, Vol. II contains _____.", "o": ["General rules", "General classification", "Freight tables", "All of these"], "a": 1}, {"q": "Which book contains the rules for acceptance, booking, carriage and delivery of Dangerous and Explosive goods?", "o": ["Coaching Tariff Part I, Vol. I", "Coaching Tariff Part I, Vol. II", "Coaching Tariff Part I, Vol. III", "Red Tariff"], "a": 3}, {"q": "Bans are imposed by _____.", "o": ["State Government", "Central Government", "Both (A) and (B)", "Railways"], "a": 2}, {"q": "A banned commodity can be accepted for booking if it is accompanied by a _____ issued by the competent authority.", "o": ["Ticket", "Pass", "Permit", "None"], "a": 2}, {"q": "Restrictions are imposed by _____.", "o": ["State", "Central Government", "Both (A) and (B)", "Railways"], "a": 3}, {"q": "The purpose of imposing restrictions is to _____.", "o": ["Move traffic swiftly", "Eliminate yard congestion", "Minimize detention of rolling stock", "All of these"], "a": 3}, {"q": "Types of restrictions imposed by Railways are _____.", "o": ["With time limit", "Without time limit", "Both (A) and (B)", "None"], "a": 2}, {"q": "For booking against a restriction, the permission of _____ is required.", "o": ["PCCM", "Sr. DCM", "PCOM", "Sr. DOM"], "a": 2}, {"q": "As per which section of the Railways Act, 1989 should a person desirous of booking goods by railway wagons submit a Forwarding Note?", "o": ["Section 62", "Section 63", "Section 64", "Section 65"], "a": 2}, {"q": "A Forwarding Note should be preserved for a minimum period of _____ years.", "o": ["2", "3", "4", "5"], "a": 3}, {"q": "As per which section of the Railways Act, 1989 should the correct description of goods be given in the Forwarding Note?", "o": ["Section 65", "Section 66", "Section 67", "Section 68"], "a": 1}, {"q": "A General Forwarding Note is valid for _____ months.", "o": ["3", "5", "6", "12"], "a": 2}, {"q": "As per Goods Tariff Part I, Vol. II, there are _____ ‘Main Head’ commodities.", "o": ["10", "20", "40", "25"], "a": 3}, {"q": "In 2023, the Lean Season for freight traffic is during _____.", "o": ["January to March", "April to June", "August to September", "October to December"], "a": 2}, {"q": "W.D.R.F. for a BG rake is Rs. _____.", "o": ["10,000", "30,000", "50,000", "1,00,000"], "a": 3}, {"q": "W.D.R.F. for a BG wagon is Rs. _____.", "o": ["1,500", "3,000", "6,000", "10,000"], "a": 2}, {"q": "W.D.R.F. for Iron Ore/Pellet is Rs. _____ per rake.", "o": ["50,000", "4,00,000", "2,00,000", "1,00,000"], "a": 2}, {"q": "Lumpsum deposit for W.D.R.F. in the case of Government Departments is Rs. _____.", "o": ["30,000", "50,000", "1,00,000", "5,00,000"], "a": 3}, {"q": "W.D.R.F. for traffic booked to Bangladesh is Rs. _____.", "o": ["1,00,000", "2,00,000", "3,00,000", "5,00,000"], "a": 1}, {"q": "W.D.R.F. for wheat traffic booked to a port is Rs. _____.", "o": ["1,00,000", "2,00,000", "3,00,000", "5,00,000"], "a": 3}, {"q": "If a demand is cancelled after physical supply of a wagon, the W.D.R.F. is _____.", "o": ["Forfeited", "Refunded", "25% of W.D.R.F. is refunded", "50% of W.D.R.F. is refunded"], "a": 0}];
-const form = document.getElementById('quiz');
-const result = document.getElementById('result');
-const timerEl = document.getElementById('timer');
-const answeredEl = document.getElementById('answered');
-const bar = document.getElementById('bar');
-let remaining = 600, interval = null, finished = false;
 
-function render() {
-  form.innerHTML = questions.map((item, i) => `
-    <section class="question">
-      <p class="qtitle"><span class="qnum">Q${i+1}.</span>${item.q}</p>
-      ${item.o.map((opt, j) => `
-        <label class="option">
-          <input type="radio" name="q${i}" value="${j}">
-          <span>${String.fromCharCode(65+j)}. ${opt}</span>
-        </label>`).join('')}
-    </section>`).join('');
-  form.addEventListener('change', updateProgress);
-  updateProgress();
+  <header class="header">
+    <h1>Commercial Question Bank – Indian Railways | Set 1</h1>
+    <p class="meta">MDZRTI-UDZ NWR Style · Year: not stated in source file</p>
+  </header>
+
+  <div id="quizArea">
+    <div class="timer-bar" id="timerBar">
+      <div class="timer-row">
+        <span>Time left</span>
+        <span id="timer">10:00</span>
+      </div>
+      <div class="progress"><div id="timerFill"></div></div>
+    </div>
+
+    <section class="card" id="questionCard">
+      <p class="qno" id="qno"></p>
+      <p class="qtext" id="qtext"></p>
+      <div id="options"></div>
+      <div class="nav-row">
+        <button type="button" id="prevBtn">← Previous</button>
+        <button type="button" id="nextBtn">Next →</button>
+      </div>
+    </section>
+
+    <section class="card palette-card">
+      <h2>Question palette</h2>
+      <div class="palette" id="palette"></div>
+      <div class="submit-row">
+        <button type="button" id="submitBtn">Submit</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="results" class="card" aria-live="polite">
+    <h2 style="margin:0;color:var(--teal-dark);">Your score</h2>
+    <p class="score-total" id="scoreTotal"></p>
+    <div class="score-grid">
+      <div class="stat c"><div class="num" id="cCount">0</div><div class="lbl">Correct</div></div>
+      <div class="stat w"><div class="num" id="wCount">0</div><div class="lbl">Wrong</div></div>
+      <div class="stat s"><div class="num" id="sCount">0</div><div class="lbl">Skipped</div></div>
+      <div class="stat u"><div class="num" id="uCount">0</div><div class="lbl">Unscored</div></div>
+    </div>
+    <button type="button" id="retakeBtn">Retake</button>
+
+    <h3 style="margin:22px 0 0;color:var(--teal-dark);">Answer review</h3>
+    <div class="filters" id="filters">
+      <button type="button" class="filter active" data-filter="all">All</button>
+      <button type="button" class="filter" data-filter="correct">Correct</button>
+      <button type="button" class="filter" data-filter="incorrect">Incorrect</button>
+      <button type="button" class="filter" data-filter="skipped">Skipped</button>
+    </div>
+    <div id="reviewList"></div>
+  </section>
+
+  <p class="footnote">Scoring: 1 mark per correct answer, no negative marking. Answers are taken from the answer key in the attached file.</p>
+</div>
+
+<script>
+const QUESTIONS = [
+  {"q": "Stationary staff is permitted to have private cash up to Rs. _____.", "o": ["500", "750", "1,500", "2,000"], "a": 1},
+  {"q": "T.R.C. stands for _____.", "o": ["Traffic Rates Circular", "Through Rate Circular", "Trains Rates Circular", "Terminal Rates Circular"], "a": 1},
+  {"q": "Through Rate Circulars are issued by _____.", "o": ["PCOM", "CCO", "PCCM", "PFA"], "a": 2},
+  {"q": "IRCA stands for _____.", "o": ["Indian Railway Conference Association", "Indian Railway Commercial Association", "Indian Railway Conference Assembly", "Indian Railway Commercial Assembly"], "a": 0},
+  {"q": "Goods Tariff Part I, Vol. II contains _____.", "o": ["General rules", "General classification", "Freight tables", "All of these"], "a": 1},
+  {"q": "Which book contains the rules for acceptance, booking, carriage and delivery of Dangerous and Explosive goods?", "o": ["Coaching Tariff Part I, Vol. I", "Coaching Tariff Part I, Vol. II", "Coaching Tariff Part I, Vol. III", "Red Tariff"], "a": 3},
+  {"q": "Bans are imposed by _____.", "o": ["State Government", "Central Government", "Both (A) and (B)", "Railways"], "a": 2},
+  {"q": "A banned commodity can be accepted for booking if it is accompanied by a _____ issued by the competent authority.", "o": ["Ticket", "Pass", "Permit", "None"], "a": 2},
+  {"q": "Restrictions are imposed by _____.", "o": ["State", "Central Government", "Both (A) and (B)", "Railways"], "a": 3},
+  {"q": "The purpose of imposing restrictions is to _____.", "o": ["Move traffic swiftly", "Eliminate yard congestion", "Minimize detention of rolling stock", "All of these"], "a": 3},
+  {"q": "Types of restrictions imposed by Railways are _____.", "o": ["With time limit", "Without time limit", "Both (A) and (B)", "None"], "a": 2},
+  {"q": "For booking against a restriction, the permission of _____ is required.", "o": ["PCCM", "Sr. DCM", "PCOM", "Sr. DOM"], "a": 2},
+  {"q": "As per which section of the Railways Act, 1989 should a person desirous of booking goods by railway wagons submit a Forwarding Note?", "o": ["Section 62", "Section 63", "Section 64", "Section 65"], "a": 2},
+  {"q": "A Forwarding Note should be preserved for a minimum period of _____ years.", "o": ["2", "3", "4", "5"], "a": 3},
+  {"q": "As per which section of the Railways Act, 1989 should the correct description of goods be given in the Forwarding Note?", "o": ["Section 65", "Section 66", "Section 67", "Section 68"], "a": 1},
+  {"q": "A General Forwarding Note is valid for _____ months.", "o": ["3", "5", "6", "12"], "a": 2},
+  {"q": "As per Goods Tariff Part I, Vol. II, there are _____ ‘Main Head’ commodities.", "o": ["10", "20", "40", "25"], "a": 3},
+  {"q": "In 2023, the Lean Season for freight traffic is during _____.", "o": ["January to March", "April to June", "August to September", "October to December"], "a": 2},
+  {"q": "W.D.R.F. for a BG rake is Rs. _____.", "o": ["10,000", "30,000", "50,000", "1,00,000"], "a": 3},
+  {"q": "W.D.R.F. for a BG wagon is Rs. _____.", "o": ["1,500", "3,000", "6,000", "10,000"], "a": 2},
+  {"q": "W.D.R.F. for Iron Ore/Pellet is Rs. _____ per rake.", "o": ["50,000", "4,00,000", "2,00,000", "1,00,000"], "a": 2},
+  {"q": "Lumpsum deposit for W.D.R.F. in the case of Government Departments is Rs. _____.", "o": ["30,000", "50,000", "1,00,000", "5,00,000"], "a": 3},
+  {"q": "W.D.R.F. for traffic booked to Bangladesh is Rs. _____.", "o": ["1,00,000", "2,00,000", "3,00,000", "5,00,000"], "a": 1},
+  {"q": "W.D.R.F. for wheat traffic booked to a port is Rs. _____.", "o": ["1,00,000", "2,00,000", "3,00,000", "5,00,000"], "a": 3},
+  {"q": "If a demand is cancelled after physical supply of a wagon, the W.D.R.F. is _____.", "o": ["Forfeited", "Refunded", "25% of W.D.R.F. is refunded", "50% of W.D.R.F. is refunded"], "a": 0}
+];
+
+const N = QUESTIONS.length;
+const SECONDS_PER_Q = 24;
+const TOTAL_SECONDS = N * SECONDS_PER_Q;
+
+let cur = 0;
+let answers = [];
+let remaining = TOTAL_SECONDS;
+let timerId = null;
+let submitted = false;
+let filter = 'all';
+let openIndex = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const letter = j => String.fromCharCode(65 + j);
+
+function renderQuestion() {
+  const item = QUESTIONS[cur];
+  $('qno').textContent = `Question ${cur + 1} of ${N}`;
+  $('qtext').textContent = item.q;
+  $('options').innerHTML = item.o.map((opt, j) => `
+    <label class="option ${answers[cur] === j ? 'selected' : ''}">
+      <input type="radio" name="current" value="${j}" ${answers[cur] === j ? 'checked' : ''}>
+      <span>${letter(j)}. ${esc(opt)}</span>
+    </label>`).join('');
+  $('options').querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      answers[cur] = Number(inp.value);
+      renderQuestion();
+    });
+  });
+  $('prevBtn').disabled = cur === 0;
+  $('nextBtn').disabled = cur === N - 1;
+  renderPalette();
 }
-function updateProgress() {
-  const count = questions.reduce((n, _, i) => n + (form.querySelector(`input[name="q${i}"]:checked`) ? 1 : 0), 0);
-  answeredEl.textContent = count;
-  bar.style.width = (count / questions.length * 100) + '%';
+
+function renderPalette() {
+  $('palette').innerHTML = QUESTIONS.map((_, i) => {
+    let cls = 'pbtn';
+    if (i === cur) cls += ' current';
+    else if (answers[i] !== null && answers[i] !== undefined) cls += ' answered';
+    return `<button type="button" class="${cls}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+  }).join('');
 }
+
+function goTo(i) {
+  if (i < 0 || i >= N) return;
+  cur = i;
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function showTime() {
   const m = Math.floor(remaining / 60), s = remaining % 60;
-  timerEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  $('timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  $('timerFill').style.width = (remaining / TOTAL_SECONDS * 100) + '%';
+  $('timerBar').classList.toggle('warn', remaining <= 60);
 }
-function submitTest(auto=false) {
-  if (finished) return;
-  finished = true;
-  clearInterval(interval);
-  const answers = questions.map((_, i) => {
-    const selected = form.querySelector(`input[name="q${i}"]:checked`);
-    return selected ? Number(selected.value) : null;
-  });
-  const score = answers.reduce((n, answer, i) => n + (answer === questions[i].a ? 1 : 0), 0);
-  form.querySelectorAll('input').forEach(el => el.disabled = true);
-  document.getElementById('submit').disabled = true;
-  result.style.display = 'block';
-  result.innerHTML = `<h2>Test submitted${auto ? ' automatically' : ''}</h2>
-    <p><strong>Score: ${score} / ${questions.length}</strong> · Correct: ${score} · Incorrect/unanswered: ${questions.length-score}</p>
-    <h3>Answer review</h3>
-    ${questions.map((item,i) => {
-      const ok = answers[i] === item.a;
-      const your = answers[i] === null ? 'Not answered' : `${String.fromCharCode(65+answers[i])}. ${item.o[answers[i]]}`;
-      return `<div class="review"><strong>Q${i+1}. ${item.q}</strong><br>
-        Your answer: ${your} — <span class="${ok?'correct':'wrong'}">${ok?'Correct':'Incorrect'}</span><br>
-        Correct answer: <strong>${String.fromCharCode(65+item.a)}. ${item.o[item.a]}</strong></div>`;
-    }).join('')}`;
-  result.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function start() {
-  remaining = 600; finished = false; result.style.display='none'; result.innerHTML='';
-  document.getElementById('submit').disabled = false;
-  form.querySelectorAll('input').forEach(el => {el.disabled=false; el.checked=false;});
-  updateProgress(); showTime();
-  clearInterval(interval);
-  interval = setInterval(() => {
-    remaining--; showTime();
-    if (remaining <= 0) submitTest(true);
+
+function startTimer() {
+  clearInterval(timerId);
+  showTime();
+  timerId = setInterval(() => {
+    remaining--;
+    showTime();
+    if (remaining <= 0) {
+      remaining = 0;
+      showTime();
+      submitTest(true);
+    }
   }, 1000);
 }
-document.getElementById('submit').addEventListener('click', () => submitTest(false));
-document.getElementById('reset').addEventListener('click', () => {
-  if (confirm('Restart the test? Your current answers will be cleared.')) start();
+
+function scoreOf(i) {
+  const item = QUESTIONS[i];
+  const a = answers[i];
+  if (item.a === null || item.a === undefined) return 'unscored';
+  if (a === null || a === undefined) return 'skipped';
+  return a === item.a ? 'correct' : 'incorrect';
+}
+
+function submitTest(auto = false) {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerId);
+
+  const statuses = QUESTIONS.map((_, i) => scoreOf(i));
+  const count = s => statuses.filter(x => x === s).length;
+  const correct = count('correct');
+
+  $('quizArea').style.display = 'none';
+  $('results').style.display = 'block';
+  $('scoreTotal').textContent = `Score: ${correct} / ${N}${auto ? ' (time up, submitted automatically)' : ''}`;
+  $('cCount').textContent = correct;
+  $('wCount').textContent = count('incorrect');
+  $('sCount').textContent = count('skipped');
+  $('uCount').textContent = count('unscored');
+
+  filter = 'all';
+  openIndex = null;
+  setActiveFilter();
+  renderReview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setActiveFilter() {
+  document.querySelectorAll('.filter').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === filter);
+  });
+}
+
+const LABELS = { correct: 'Correct', incorrect: 'Incorrect', skipped: 'Skipped', unscored: 'Unscored' };
+
+function renderReview() {
+  const items = QUESTIONS.map((item, i) => ({ item, i, status: scoreOf(i) }))
+    .filter(x => filter === 'all' || x.status === filter);
+
+  if (!items.length) {
+    $('reviewList').innerHTML = `<p class="empty">No questions in this category.</p>`;
+    return;
+  }
+
+  $('reviewList').innerHTML = items.map(({ item, i, status }) => {
+    const userPick = answers[i];
+    const hasPick = userPick !== null && userPick !== undefined;
+    const yourAnswer = hasPick ? `${letter(userPick)}. ${item.o[userPick]}` : 'Not answered';
+    const correctAnswer = (item.a === null || item.a === undefined) ? 'Not available (unscored)' : `${letter(item.a)}. ${item.o[item.a]}`;
+
+    const opts = item.o.map((opt, j) => {
+      let cls = 'ropt';
+      if (j === item.a) cls += ' is-correct';
+      if (hasPick && j === userPick && userPick !== item.a) cls += ' is-wrong';
+      return `<div class="${cls}">${letter(j)}. ${esc(opt)}</div>`;
+    }).join('');
+
+    return `
+      <div class="rev ${status} ${openIndex === i ? 'open' : ''}" data-rev="${i}">
+        <div class="rev-head" role="button" tabindex="0" aria-expanded="${openIndex === i}">
+          <span class="rev-title">Q${i + 1}. ${esc(item.q.length > 70 ? item.q.slice(0, 70) + '…' : item.q)}</span>
+          <span class="badge ${status}">${LABELS[status]}</span>
+        </div>
+        <div class="rev-body">
+          <p class="qtext">Q${i + 1}. ${esc(item.q)}</p>
+          ${opts}
+          <p class="ans-note">Your answer: ${esc(yourAnswer)}</p>
+          <p class="ans-note">Correct answer: ${esc(correctAnswer)}</p>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleReview(i) {
+  openIndex = openIndex === i ? null : i;
+  renderReview();
+}
+
+function resetTest() {
+  submitted = false;
+  cur = 0;
+  answers = QUESTIONS.map(() => null);
+  remaining = TOTAL_SECONDS;
+  filter = 'all';
+  openIndex = null;
+  $('results').style.display = 'none';
+  $('quizArea').style.display = 'block';
+  renderQuestion();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Events */
+$('prevBtn').addEventListener('click', () => goTo(cur - 1));
+$('nextBtn').addEventListener('click', () => goTo(cur + 1));
+$('submitBtn').addEventListener('click', () => submitTest(false));
+$('retakeBtn').addEventListener('click', resetTest);
+
+$('palette').addEventListener('click', e => {
+  const btn = e.target.closest('.pbtn');
+  if (btn) goTo(Number(btn.dataset.i));
 });
-render(); start();
+
+$('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter');
+  if (!btn) return;
+  filter = btn.dataset.filter;
+  setActiveFilter();
+  renderReview();
+});
+
+$('reviewList').addEventListener('click', e => {
+  const head = e.target.closest('.rev-head');
+  if (!head) return;
+  toggleReview(Number(head.parentElement.dataset.rev));
+});
+$('reviewList').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const head = e.target.closest('.rev-head');
+  if (!head) return;
+  e.preventDefault();
+  toggleReview(Number(head.parentElement.dataset.rev));
+});
+
+/* Start */
+answers = QUESTIONS.map(() => null);
+renderQuestion();
+startTimer();
 </script>
 </body>
 </html>
