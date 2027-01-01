@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f0fdfa;color:#134e4a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:auto}
+header,.card{border-radius:16px;padding:20px;margin-bottom:16px}
+header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff}
+h1{margin:0;font-size:1.35rem}
+h2{color:#0f766e;margin:0 0 8px}
+.card{background:#fff;border:1px solid #ccfbf1;box-shadow:0 4px 16px rgba(15,118,110,.08);overflow-x:auto}
+#bar{position:sticky;top:0;z-index:2;background:#0f766e;color:#fff;border-radius:10px;padding:10px 16px;margin-bottom:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#bar.low{background:#dc2626}
+.text{white-space:pre-line;margin-bottom:14px}
+.card img{max-width:100%}
+table{border-collapse:collapse}td,th{border:1px solid #ccfbf1;padding:4px 10px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer}
+button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:10px}
+.opt:hover{border-color:#14b8a6}
+.opt.sel{background:#ccfbf1;border-color:#0d9488}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.btn{padding:11px 20px;background:#e2e8f0}
+.primary{background:#0d9488;color:#fff}
+.primary:hover:enabled{background:#0f766e}
+.submit{background:#059669;color:#fff;margin-top:18px}
+#palette{display:grid;grid-template-columns:repeat(auto-fill,46px);gap:9px}
+#palette button{aspect-ratio:1;background:#e2e8f0;border:2px solid transparent;padding:0}
+#palette .done{background:#ccfbf1;border-color:#0d9488}
+#palette .cur{background:#0d9488;border-color:#0d9488;color:#fff}
+@media(max-width:600px){#palette{grid-template-columns:repeat(7,1fr);gap:7px}}
+.rev{border-left:5px solid #94a3b8}
+.rev.ok{border-color:#059669;background:#ecfdf5}
+.rev.no{border-color:#dc2626;background:#fef2f2}
+.muted{color:#64748b}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1></header>
+<div id="quiz">
+  <div id="bar"></div>
+  <section class="card">
+    <div id="question"></div>
+    <div class="nav">
+      <button class="btn" id="prev">Previous</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </section>
+  <section class="card">
+    <div id="palette"></div>
+    <button class="btn submit" id="submit">Submit</button>
+  </section>
+</div>
+<div id="result" hidden></div>
+</main>
+
+<!-- PAPER DATA START (the only part that changes) -->
+<script>
+const PAPER = {
+  "title": "CCTS 75 DP RNY 19Nov S1 Set A",
+  "year": "2026",
+  "secondsPerQuestion": 32.72727272727273,
+  "marks": 1,
+  "negative": 0,
+  "questions": [
+    {
+      "n": 1,
+      "q": "A passenger wants a Tatkal Sleeper class ticket for a train leaving its originating station on the 20th. Booking for this ticket opens on:\nएक यात्री गाड़ी के स्लीपर क्लास के लिए तत्काल शयनयान टिकट चाहता है जो अपने प्रारंभिक स्टेशन से 20 तारीख को चलती है। इस टिकट की बुकिंग कब खुलेगी?",
+      "options": [
+        "(A) 18th at 10:00 hrs / 18 तारीख को 10:00 बजे",
+        "(B) 19th at 10:00 hrs / 19 तारीख को 10:00 बजे",
+        "(C) 19th at 11:00 hrs / 19 तारीख को 11:00 बजे",
+        "(D) None of the above / उपयुक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 2,
+      "q": "Which of the following benefit does not accrue automatically from appointment as Halt Agent?\nहॉल्ट एजेंट के रूप में नियुक्ति होने पर, निम्नलिखित में से कौन-सा लाभ अपने आप नहीं मिलता है?",
+      "options": [
+        "(A) Railway service absorption/ रेलवे सेवा में समावेशन",
+        "(B) Commission on sales / बिक्री पर कमीशन",
+        "(C) Contractual duties / संविदात्मक कर्तव्य",
+        "(D) Ticket selling work / टिकट बिक्री कार्य"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 3,
+      "q": "In e-Auction, ACO stands for _____/\nई-ऑक्शन में, ACO का मतलब _____ होता है।",
+      "options": [
+        "(A) Accounts Committee Officer/ लेखा समिति अधिकारी",
+        "(B) Accounts Chief Officer/ लेखा मुख्य अधिकारी",
+        "(C) Auction Conducting Officer/ नीलामी संचालन अधिकारी",
+        "(D) Accounts Conducting Officer/ लेखा संचालन अधिकारी"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 4,
+      "q": "CPGRAMS complaints are received through _______________ web portal\nCPGRAMS शिकायतें _______________ वेब पोर्टल के माध्यम से प्राप्त होती हैं",
+      "options": [
+        "(A) www.pgportal.gov.in",
+        "(B) IR web portal/ IR वेब पोर्टल",
+        "(C) www.greivances.com",
+        "(D) None of the above /उपरोक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 5,
+      "q": "Headquarter of International Atomic Energy Agency is located in?\nअंतर्राष्ट्रीय परमाणु ऊर्जा एजेंसी (IAEA) का मुख्यालय कहाँ पर स्थित है?",
+      "options": [
+        "(A) Vienna/ वियना",
+        "(B) China/ चीन",
+        "(C) Italy/ इटली",
+        "(D) Germany/ जर्मनी"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 6,
+      "q": "In the wagon code BOBRN, 'BR' denotes:\nवैगन कोड BOBRN में 'BR' का अर्थ है:",
+      "options": [
+        "(A) Brake Release / ब्रेक रिलीज़",
+        "(B) Bogie Rail / बोगी रेल",
+        "(C) Bottom Rapid discharge / बॉटम तेज़ी से डिस्चार्ज",
+        "(D) None of the above / उपयुक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 7,
+      "q": "Who will fix the Reserve Price for Earning and NFR Contracts through E-Auction?\nई-नीलामी के माध्यम से अर्निंग और NFR अनुबंधों के लिए रिज़र्व प्राइस कौन तय करेगा?",
+      "options": [
+        "(A) DRM / डीआरएम",
+        "(B) Sr.DFM/ DFM(IC) / वरिष्ठ डीएफएम / डीएफएम (स्व.प्र.)",
+        "(C) Sr.DCM/ DCM(IC)/ वरिष्ठ डीसीएम/ डीसीएम (स्व.प्र.)",
+        "(D) ADRM/ एडीआरएम"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 8,
+      "q": "Who is the Nodal officer for dealing with Public Complaints for Ministry of Railways\nरेल मंत्रालय के लिए जन शिकायतों के निपटान हेतु नोडल अधिकारी कौन है?",
+      "options": [
+        "(A) Executive Director (PG)/ कार्यकारी निदेशक (पीजी)",
+        "(B) Member Staff /सदस्य स्टाफ",
+        "(C) Secretary/Railway Board /सचिव/रेलवे बोर्ड",
+        "(D) Director/Public Relations/Railway Board निदेशक/जनसंपर्क/रेलवे बोर्ड"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 9,
+      "q": "A train is cancelled by the Railway. The refund on an e-ticket for that train is:\nरेलवे द्वारा गाड़ी रद्द कर दी जाती है। उस गाड़ी के ई-टिकट पर रिफंड:",
+      "options": [
+        "(A) Credited automatically in full, without any deduction / बिना किसी कटौती के स्वतः पूरा जमा होता है",
+        "(B) Credited after deducting clerkage / क्लर्केज काटकर जमा होता है",
+        "(C) Admissible only after filing a TDR within 72 hours / 72 घंटे में TDR दाखिल करने पर ही देय",
+        "(D) None of the above/ उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 10,
+      "q": "The two main modules of FOIS are:\nFOIS के दो मुख्य मॉड्यूल हैं:",
+      "options": [
+        "(A) RMS (Rake Management System) and TMS (Terminal Management System) / RMS (रेक प्रबंधन प्रणाली) और TMS (टर्मिनल प्रबंधन प्रणाली)",
+        "(B) PRS and UTS / PRS और UTS",
+        "(C) COIS and ICMS / COIS और ICMS",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 11,
+      "q": "What type of committee generally scrutinizes NINFRIS proposals?\nNINFRIS proposal की जांच के लिए सामान्यतः किस प्रकार की समिति गठित की जाती है?",
+      "options": [
+        "(A) Commercial officer's only / केवल वाणिज्य अधिकारी की",
+        "(B) Finance officer's only / केवल फाइनेंस अधिकारी की",
+        "(C) Committee of Commercial, Finance and concerned asset-holding department officers / वाणिज्य, वित्त और संबंधित परिसंपत्ति-धारक विभागों के अधिकारियों की समिति",
+        "(D) Engineering officer's only / केवल इंजीनियरिंग अधिकारी की"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 12,
+      "q": "The first computerized Passenger Reservation System (PRS) of Indian Railways was introduced in 1985 at:\nभारतीय रेल की पहली कंप्यूटरीकृत यात्री आरक्षण प्रणाली (PRS) 1985 में कहाँ शुरू की गई?",
+      "options": [
+        "(A) Mumbai / मुंबई",
+        "(B) Kolkata / कोलकाता",
+        "(C) New Delhi / नई दिल्ली",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 13,
+      "q": "The Kendriya Hindi Samiti is chaired by:\nकेंद्रीय हिंदी समिति की अध्यक्षता कौन करते हैं?",
+      "options": [
+        "(A) The President / राष्ट्रपति",
+        "(B) The Prime Minister / प्रधानमंत्री",
+        "(C) The Union Home Minister / केंद्रीय गृह मंत्री",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 14,
+      "q": "ATVM stands for ……. .\nATVM का मतलब है ……..",
+      "options": [
+        "(A) Automatic Ticket Vending Machine / स्वचालित टिकट वेंडिंग मशीन",
+        "(B) Automatic Ticket Voucher Machine/ ऑटोमैटिक टिकट वाउचर मशीन",
+        "(C) Automatic Train Vending Machine/ ऑटोमैटिक ट्रेन वेंडिंग मशीन",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 15,
+      "q": "COIS stands for:\nCOIS का पूर्ण रूप है",
+      "options": [
+        "(A) Central Online Information Service / सेंट्रल ऑनलाइन इंफॉर्मेशन सर्विस",
+        "(B) Coaching Operations Information System / कोचिंग ऑपरेशंस इंफॉर्मेशन सिस्टम",
+        "(C) Commercial Office Integrated System / व्यावसायिक कार्यालय एकीकृत प्रणाली",
+        "(D) None of the above / उपयुक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 16,
+      "q": "Konkani, Manipuri and Nepali were added to the Eighth Schedule by the:\nकोंकणी, मणिपुरी और नेपाली को आठवीं अनुसूची में किसके द्वारा जोड़ा गया?",
+      "options": [
+        "(A) 81st Constitutional Amendment Act, 1992/ संविधान (81st संशोधन) अधिनियम, 1992",
+        "(B) 61st Constitutional Amendment Act, 1992/ संविधान (61st संशोधन) अधिनियम, 1992",
+        "(C) 71st Constitutional Amendment Act, 1992/ संविधान (71st संशोधन) अधिनियम, 1992",
+        "(D) 51st Constitutional Amendment Act, 1992/ संविधान (51st संशोधन) अधिनियम, 1992"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 17,
+      "q": "In which year was Bodo language entered in the list of India's Official languages?\nबोडो भाषा भारत की आधिकारिक भाषाओं की सूची में कब शामिल की गई थी?",
+      "options": [
+        "(A) 1967",
+        "(B) 1992",
+        "(C) 1987",
+        "(D) 2004"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 18,
+      "q": "What is the Free Time for loading/ unloading from one parcel van ?\nएक पार्सल वैन से चढ़ाने/उतारने के लिए कितना 'फ्री टाइम' (मुफ्त समय) मिलता है?",
+      "options": [
+        "(A) 3 hours / 3 घंटे",
+        "(B) 4 hours / 4 घंटे",
+        "(C) 5 hours / 5 घंटे",
+        "(D) 6 hours / 6 घंटे"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 19,
+      "q": "Who can fix the tenure of NINFRIS proposal upto a period of 5 years./\nNINFRIS प्रस्ताव की अवधि को 5 साल तक कौन तय कर सकता है?",
+      "options": [
+        "(A) DRM / डीआरएम",
+        "(B) GM / जीएम",
+        "(C) PCCM/ पीसीसीएम",
+        "(D) Sr.DCM / सीनियर डीसीएम"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 20,
+      "q": "Under agreement with which of the following countries did Subhas Chandra Bose organize the Indian soldiers, taken as prisoners by the Axis Powers, into the Azad Hind Fauj\nइनमें से किस देश के साथ समझौते के तहत सुभाष चंद्र बोस ने धुरी शक्तियों द्वारा बंदी बनाए गए भारतीय सैनिकों को आज़ाद हिंद फौज में संगठित किया?",
+      "options": [
+        "(A) Germany/ जर्मनी",
+        "(B) Italy/ इटली",
+        "(C) Japan/ जापान",
+        "(D) China/ चीन"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 21,
+      "q": "ISRO sent an Orbiter mission to which planet in 2013?\nइसरो ने 2013 में कौन से ग्रह पर एक ऑर्बिटर मिशन भेजा था?",
+      "options": [
+        "(A) Earth/ पृथ्वी",
+        "(B) Neptune/ नेपच्यून",
+        "(C) Mars/ मंगल ग्रह",
+        "(D) Venus/ शुक्र"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 22,
+      "q": "What is the minimum penalty for ticket less travel in trains?\nट्रेनों में बिना टिकट यात्रा करने पर कम से कम कितना जुर्माना लगता है?",
+      "options": [
+        "(A) Rs. 500",
+        "(B) Rs. 250",
+        "(C) Rs. 1000",
+        "(D) Rs 50"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 23,
+      "q": "UDAY' in UDAY Express stands for:\nउदय एक्सप्रेस में 'UDAY' का पूर्णरूप है:",
+      "options": [
+        "(A) Unreserved Day Air-conditioned Yatri Express / अनरिज़र्व्ड डे एयर-कंडीशंड यात्री एक्सप्रेस",
+        "(B) Upgraded Deluxe AC Yatri Express / अपग्रेडेड डीलक्स एसी यात्री एक्सप्रेस",
+        "(C) Utkrisht Double-Decker Air-conditioned Yatri Express / उत्कृष्ट डबल-डेकर एयर-कंडीशंड यात्री एक्सप्रेस",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 24,
+      "q": "Under which official language region does Assam fall?\nअसम किस राजभाषा क्षेत्र के अंतर्गत आता है?",
+      "options": [
+        "(A) क्षेत्र 'क'/ Region 'A'",
+        "(B) क्षेत्र 'ख'/ Region 'B'",
+        "(C) क्षेत्र 'ग'/ Region 'C'",
+        "(D) क्षेत्र 'घ'/ Region 'D'"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 25,
+      "q": "Station code of Bhalukpong is –\nभालुकपोंग का स्टेशन कोड क्या है",
+      "options": [
+        "(A) BHNG",
+        "(B) BPRD",
+        "(C) BSHT",
+        "(D) BDP"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 26,
+      "q": "Full form of GCT in Railways ______\nरेलवे में जीसीटी का पूर्ण रूप ______",
+      "options": [
+        "(A) Gati Shakti Training Institute / गति शक्ति प्रशिक्षण संस्थान",
+        "(B) Gati Shakti Car Terminal / गति शक्ति कार टर्मिनल",
+        "(C) Goods Cargo Tax / गुड्स कार्गो टैक्स",
+        "(D) Gati Shakti Multi-Modal Cargo Terminal/ गति शक्ति मल्टी-मोडल कार्गो टर्मिनल"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 27,
+      "q": "The PM Gati Shakti National Master Plan was launched in:\nपीएम गति शक्ति राष्ट्रीय मास्टर प्लान कब शुरू किया गया?",
+      "options": [
+        "(A) October 2021 / अक्टूबर 2021",
+        "(B) March 2020 / मार्च 2020",
+        "(C) January 2023 / जनवरी 2023",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 28,
+      "q": "GMU, in the Catering Policy stands for__\nGMU, कैटरिंग नीति के संदर्भ में इसका अर्थ है-",
+      "options": [
+        "(A) General Minor Unit/ जनरल माइनर यूनिट",
+        "(B) General Major Unit/ जनरल मेजर यूनिट",
+        "(C) General Micro Unit/ जनरल माइक्रो यूनिट",
+        "(D) General Mini Unit/ जनरल मिनी यूनिट"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 29,
+      "q": "First Vande Bharat Sleeper Train was introduced between _\nपहली वंदे भारत स्लीपर ट्रेन किसके बीच शुरू की गई थी?",
+      "options": [
+        "(A) New Delhi – Varanasi – New Delhi / नई दिल्ली - वाराणसी - नई दिल्ली",
+        "(B) Kamakhya – Howrah – Kamakhya / कामाख्या - हावड़ा - कामाख्या",
+        "(C) Bengaluru – Mumbai – Bengaluru / बेंगलुरु - मुंबई - बेंगलुरु",
+        "(D) Howrah – New Jalpaiguri – Howrah / हावड़ा - न्यू जलपाईगुड़ी - हावड़ा"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 30,
+      "q": "EMD in Tenders stands for____\nEMD का मतलब है ___",
+      "options": [
+        "(A) Early Money Deposit/ अर्ली मनी डिपॉजिट",
+        "(B) Earnest Monetary Deposit / अर्नेस्ट मॉनेटरी डिपॉजिट",
+        "(C) Earnest Money Deposit/ अर्नेस्ट मनी डिपॉजिट",
+        "(D) Early Monetary Deposit/ अर्ली मॉनेटरी डिपॉजिट"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 31,
+      "q": "What is the MRP of IRCTC/Railway shortlisted PDW of 500ml capacity in Railway premises/trains?\nरेलवे परिसरों/ट्रेनों में, IRCTC/रेलवे द्वारा शॉर्टलिस्ट किए गए 500 ml क्षमता वाले PDW (पैकेज्ड ड्रिंकिंग वॉटर) का MRP क्या है?",
+      "options": [
+        "(A) Rs 9",
+        "(B) Rs 10",
+        "(C) Rs 12",
+        "(D) Rs 14"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 32,
+      "q": "In which document is the legal declaration regarding goods made in Railways?\nरेलवे में गुड्स के संबंध में कानूनी घोषणा किस दस्तावेज में होता है?",
+      "options": [
+        "(A) In Railway Receipt / रेलवे रसीद में",
+        "(B) In Forwarding Note / फॉरविडिंग नोट में",
+        "(C) In Delivery Order / डिलीवरी ऑर्डर में",
+        "(D) In Gate Pass / गेट पास में"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 33,
+      "q": "Hitler party which came into power in 1933 is commonly known as –\n1933 में सत्ता में आई हिटलर पार्टी को किस नाम से जाना जाता है?",
+      "options": [
+        "(A) Ku-Klux-Klan/ कू क्लक्स क्लान",
+        "(B) Democratic Party / डेमोक्रेटिक पार्टी",
+        "(C) Labour Party/ श्रमिक दल",
+        "(D) Nazi Party/ नाज़ी पार्टी"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 34,
+      "q": "Refund on a confirmed tatkal reservation ticket, when cancelled, under normal conditions is _\nसामान्य परिस्थितियों में, कन्फर्म तत्काल रिज़र्वेशन टिकट रद्द करने पर मिलने वाला रिफंड_",
+      "options": [
+        "(A) 100% of Fare/ किराए का 100%",
+        "(B) No Refund / कोई रिफंड नहीं",
+        "(C) 25% of fare / किराए का 25%",
+        "(D) 50% of fare / किराए का 50%"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 35,
+      "q": "In Railways EIMWB of ___ tonnes Capacity to be installed.\nरेलवे में ___ टन क्षमता का EIMWB लगाया जाएगा।",
+      "options": [
+        "(A) 50",
+        "(B) 250",
+        "(C) None of these/ इनमें से कोई नहीं",
+        "(D) 200"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 36,
+      "q": "Passes and PTOs to railway employees are issued under the Railway Servants (Pass) Rules of:\nरेल कर्मचारियों को पास और PTO रेल सेवक (पास) नियम के किस वर्ष के संस्करण के अंतर्गत जारी किए जाते हैं?",
+      "options": [
+        "(A) 1986",
+        "(B) 1993",
+        "(C) 2000",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 37,
+      "q": "Rail Madad is integrated with which App developed by Ministry of Electronics &amp; Information Technology\nरेल मदद इलेक्ट्रॉनिक्स और सूचना प्रौद्योगिकी मंत्रालय द्वारा विकसित किस ऐप के साथ एकीकृत है?",
+      "options": [
+        "(A) UMANG / यूएमएएनजी",
+        "(B) HRMS/ एचआरएमएस",
+        "(C) HIMS/ एचआईएमएस",
+        "(D) NTES / एनटीईएस"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 38,
+      "q": "Which of the following is NOT an 'untoward incident' as defined in Section 123(c)?\nधारा 123(c) में परिभाषित 'अप्रिय घटना' निम्नलिखित में से कौन-सी नहीं है?",
+      "options": [
+        "(A) Robbery or dacoity in a train / गाड़ी में लूट या डकैती",
+        "(B) Accidental falling of a passenger from a train / गाड़ी से यात्री का आकस्मिक रूप से गिरना",
+        "(C) Collision between two trains / दो गाड़ियों के बीच टक्कर",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 39,
+      "q": "Permissible Carrying Capacity of LHB Parcel Van (LVPH) is __Tonnes.\nLHB पार्सल वैन (LVPH) की अनुमत ले जाने की क्षमता __ टन है",
+      "options": [
+        "(A) 24",
+        "(B) 22",
+        "(C) 18",
+        "(D) 4"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 40,
+      "q": "Change in name of a passenger on a reserved ticket is permitted:\nआरक्षित टिकट पर यात्री का नाम बदलने की अनुमति है:",
+      "options": [
+        "(A) Only once / केवल एक बार",
+        "(B) Twice/ दो बार",
+        "(C) Any number of times / कितनी भी बार",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 41,
+      "q": "Jan Aahar refers to a network of cafeterias at many Railway stations across India often run by?\nजन आहार से तात्पर्य भारत भर के कई रेलवे स्टेशनों पर कैफेटेरिया के एक नेटवर्क से है, जो अक्सर इनके द्वारा चलाए जाते हैं",
+      "options": [
+        "(A) IRPSM / आईआरपीएसएम",
+        "(B) IRCTC / आईआरसीटीसी",
+        "(C) IREPS / आईआरईपीएस",
+        "(D) APRAN /एपीआरएएन"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 42,
+      "q": "The Principal Bench of RCT is located at__\nRCT की प्रधान पीठ यहाँ स्थित है__",
+      "options": [
+        "(A) New Delhi/ नई दिल्ली",
+        "(B) Chennai/ चेन्नई",
+        "(C) Mumbai/मुंबई",
+        "(D) Kolkata/कोलकाता"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 43,
+      "q": "Indian Railways run MEMU trains for short to medium-distance, MEMU stands for-\nभारतीय रेलवे छोटी से मध्यम दूरी की यात्रा के लिए मेमू ट्रेनें चलाती है, मेमू का मतलब?",
+      "options": [
+        "(A) Machine-line Electronic Material Unit/ मशीन-लाइन इलेक्ट्रॉनिक सामग्री इकाई",
+        "(B) Material Electric Master Unit/ सामग्री विद्युत मास्टर इकाई",
+        "(C) Machine line Electric Multiple Unit/ मशीन लाइन विद्युत गुणक इकाई",
+        "(D) Mainline Electric Multiple Unit/ मुख्य लाइन विद्युत गुणक इकाई"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 44,
+      "q": "How many members are there in total in the Parliamentary Committee on Official Language?\nसंसदीय राजभाषा समिति में कुल कितने सदस्य होते हैं?",
+      "options": [
+        "(A) 20",
+        "(B) 25",
+        "(C) 30",
+        "(D) 35"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 45,
+      "q": "Nodal officer for GCT in Railways is____\nरेलवे में GCT के लिए नोडल अधिकारी कौन है?",
+      "options": [
+        "(A) Sr DFM/ वरिष्ठ डीएफएम",
+        "(B) Sr DCM/ वरिष्ठ डीसीएम",
+        "(C) ADRM/ एडीआरएम",
+        "(D) DRM/ डीआरएम"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 46,
+      "q": "Who won the Nobel Peace Prize for the year 2025?\nवर्ष 2025 में नोबेल शांति पुरस्कार किसने जीता?",
+      "options": [
+        "(A) Narges Mohammadi/नरगिस मोहम्मदी",
+        "(B) Jon Fosse/जॉन फॉसे",
+        "(C) Shimon Sakaguchi/ शिमोन साकागुची",
+        "(D) Maria Corina Machado/ मारिया कोरिना मचाडो"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 47,
+      "q": "In station categorisation, 'HG' stands for:\nस्टेशन वर्गीकरण में 'HG' का पूर्णरूप है:",
+      "options": [
+        "(A) Heritage Group / हेरिटेज ग्रुप",
+        "(B) High Grade / हाई ग्रेड",
+        "(C) Halt Grade / हॉल्ट ग्रेड",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 48,
+      "q": "In which year the 'Right to Information Act' was implemented in India?\nसूचना का अधिकार (RTI) अधिनियम भारत में कब लागू हुआ था?",
+      "options": [
+        "(A) 2009",
+        "(B) 2005",
+        "(C) 2010",
+        "(D) 2001"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 49,
+      "q": "Under Normal Circumstances RR should be issued within __ hours after completion of loading\nसामान्य परिस्थितियों में लोडिंग पूरी होने के __ घंटे के भीतर आरआर जारी किया जाना चाहिए",
+      "options": [
+        "(A) 6",
+        "(B) 12",
+        "(C) 24",
+        "(D) 36"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 50,
+      "q": "Through which system is bidding for parcel space conducted?\nपार्सल स्पेस के लिए बोली किस प्रणाली के माध्यम से लगाई जाती है?",
+      "options": [
+        "(A) FOIS / टाइम्स",
+        "(B) COIS / सीओआईएस",
+        "(C) IREPS / आईआरईपीएस",
+        "(D) PMS / पीएमएस"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 51,
+      "q": "Gatimaan Express, India's first train to run at 160 km/h in commercial service, was introduced between:\nगतिमान एक्सप्रेस, वाणिज्यिक सेवा में 160 किमी/घंटा से चलने वाली भारत की पहली गाड़ी, किनके बीच शुरू की गई?",
+      "options": [
+        "(A) Hazrat Nizamuddin and Agra Cantt / हज़रत निज़ामुद्दीन और आगरा कैंट",
+        "(B) New Delhi and Kanpur / नई दिल्ली और कानपुर",
+        "(C) Mumbai and Ahmedabad / मुंबई और अहमदाबाद",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 52,
+      "q": "OSOP stalls stands for …..\nओएसओपी स्टालों में निश्चित शामिल हैं............",
+      "options": [
+        "(A) One Station One Package / एक स्टेशन, एक पैकेज",
+        "(B) One Stall One Price / एक स्टॉल, एक कीमत",
+        "(C) One Station One Purpose / एक स्टेशन, एक उद्देश्य",
+        "(D) One Station One Product / एक स्टेशन, एक उत्पाद"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 53,
+      "q": "The Passenger Amenities Committee (PAC) is a statutory Organization body under which Ministry?\nयात्री सुविधा समिति (PAC) किस मंत्रालय के तहत एक वैधानिक संगठन है?",
+      "options": [
+        "(A) Ministry of Finance / वित्त मंत्रालय",
+        "(B) Ministry of Railways/ रेल मंत्रालय",
+        "(C) Ticketing / टिकटिंग",
+        "(D) Non Fare Revenue/ गैर किराया"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 54,
+      "q": "E-Drishti is mainly used to provide:\nई-दृष्टि मुख्यतः क्या प्रदान करने हेतु प्रयुक्त होती है?",
+      "options": [
+        "(A) A real-time dashboard of key railway performance data for management / प्रबंधन हेतु प्रमुख रेलवे प्रदर्शन आँकड़ों का वास्तविक समय डैशबोर्ड",
+        "(B) CCTV surveillance at stations/ स्टेशनों पर CCTV निगरानी",
+        "(C) Online booking of retiring rooms / विश्राम कक्षों की ऑनलाइन बुकिंग",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 55,
+      "q": "Government e-Marketplace (GeM) was launched in the year:\nगवर्नमेंट ई-मार्केटप्लेस (GeM) किस वर्ष शुरू किया गया?",
+      "options": [
+        "(A) 2014",
+        "(B) 2016",
+        "(C) 2018",
+        "(D) None of the above/ उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 56,
+      "q": "The Bharat Gaurav Trains scheme was launched in the year:\nभारत गौरव ट्रेन योजना किस वर्ष शुरू की गई थी?",
+      "options": [
+        "(A) 2020",
+        "(B) 2021",
+        "(C) 2022",
+        "(D) None of the above/ उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 57,
+      "q": "Who is empowered for executing innovative ideas for generation of NFR in Divisional level?\nमंडलीय स्तर पर NFR (गैर-भाड़ा राजस्व) सृजन के लिए नवीन विचारों को क्रियान्वित करने हेतु किसे अधिकार प्राप्त है?",
+      "options": [
+        "(A) Sr.DPO / वरिष्ठ डीपीओ",
+        "(B) ADRM / एडीआरएम",
+        "(C) DRM / डीआरएम",
+        "(D) Sr.DOM / वरिष्ठ डीओएम"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 58,
+      "q": "Full form of RO-RO ___\nआरओ-आरओ का फुल फॉर्म_____",
+      "options": [
+        "(A) Road On Road Off/ रोड ऑन रोड ऑफ",
+        "(B) Roll On Road Off / रोल ऑन रोड ऑफ",
+        "(C) Roll On Roll Off / रोल ऑन रोल ऑफ",
+        "(D) Road On Roll Off / रोड ऑन रोल ऑफ"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 59,
+      "q": "Under the RTI Act, the First Appellate Authority is to dispose of the first appeal normally within:\nआरटीआई एक्ट के तहत, फर्स्ट अपीलेट अथॉरिटी को आम तौर पर पहली अपील का निपटारा तय समय के अंदर करना होता है।",
+      "options": [
+        "(A) 90 days only / केवल 90 दिन",
+        "(B) 60 days only / केवल 60 दिन",
+        "(C) 30 days/ 30 दिन",
+        "(D) 15 days/ केवल 15 दिन"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 60,
+      "q": "Unmarried daughter of a Railway employee can avail Railway pass facility upto which age-\nरेलवे कर्मचारी की अविवाहित बेटी किस उम्र तक रेलवे पास सुविधा का लाभ उठा सकती है?",
+      "options": [
+        "(A) of any age / किसी भी उम्र का",
+        "(B) 21 years / 21 साल",
+        "(C) 35 years / 35 साल",
+        "(D) 18 years/ 18 साल"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 61,
+      "q": "The language to be used in the Supreme Court, the High Courts, and for Acts and Bills is dealt with in:\nउच्चतम न्यायालय, उच्च न्यायालयों तथा अधिनियमों और विधेयकों में प्रयुक्त होने वाली भाषा किस अनुच्छेद में दी गई है?",
+      "options": [
+        "(A) Article 345 / अनुच्छेद 345",
+        "(B) Article 347 / अनुच्छेद 347",
+        "(C) Article 348 / अनुच्छेद 348",
+        "(D) None of the above / उपयुक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 62,
+      "q": "The driving force of an ecosystem is –\nइकोसिस्टम की ड्राइविंग फ़ोर्स है?",
+      "options": [
+        "(A) Carbon Mono oxide/ कार्बन मोनोऑक्साइड",
+        "(B) Biogas/ बायोगैस",
+        "(C) Solar Energy/ सौर ऊर्जा",
+        "(D) Carbon dioxide/ कार्बन डाइऑक्साइड"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 63,
+      "q": "ATVM's Commission to facilitators for ticketing for distance between 0 to 150 KMs is –\n0 से 150 किलोमीटर की दूरी के लिए टिकट जारी करने की सुविधा प्रदान करने वालों के लिए एटीवीएम का कमीशन इस प्रकार है",
+      "options": [
+        "(A) 0.02",
+        "(B) 0.03",
+        "(C) 0.01",
+        "(D) 0.05"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 64,
+      "q": "HTT device is used by:-\nHTT डिवाइस का इस्तेमाल इनके द्वारा किया जाता है",
+      "options": [
+        "(A) Office Clerk (Model SoP)/ ऑफिस क्लर्क (मॉडल एसओपी)",
+        "(B) Booking Clerk/ बुकिंग क्लर्क",
+        "(C) Ticket Checking staff / टिकट चेकिंग स्टाफ",
+        "(D) Goods clerk / गुड्स क्लर्क"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 65,
+      "q": "The closure of Halt stations on Branch line will be considered when sale of tickets per day is less than\nब्रांच लाइन पर हॉल्ट स्टेशनों को बंद करने पर तब विचार किया जाएगा जब प्रति दिन टिकटों की बिक्री इससे कम होगी।",
+      "options": [
+        "(A) 25",
+        "(B) 50",
+        "(C) 75",
+        "(D) 100"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 66,
+      "q": "In case of scooter of 150 CC, the chargeable weight is _\n58. 150 सीसी के स्कूटर के मामले में, प्रभार्य वजन (chargeable weight) है –",
+      "options": [
+        "(A) 100 Kg",
+        "(B) 200 Kg",
+        "(C) 250 Kg",
+        "(D) None of these/ उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 67,
+      "q": "Where is the Railway institute IRITM located?\nरेलवे संस्थान IRITM कहाँ स्थित है?",
+      "options": [
+        "(A) Vadodara/ वडोदरा",
+        "(B) Pune/ पुणे",
+        "(C) Prayagraj/ प्रयागराज",
+        "(D) Lucknow / लखनऊ"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 68,
+      "q": "The special disability leave is granted on certification by …..\nविशेष विकलांगता अवकाश........... द्वारा प्रमाणीकरण पर प्रदान किया जाता है।",
+      "options": [
+        "(A) Supervisor / पर्यवेक्षक",
+        "(B) Branch Officer/ शाखा अधिकारी",
+        "(C) Controlling Officer/ नियंत्रण अधिकारी",
+        "(D) None of these/ इनमें से कोई नहीं"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 69,
+      "q": "For ceiling-limit purposes, one Refreshment Room at B and below category stations is equivalent to how many units?\nसीलिंग-लिमिट के उद्देश्यों के लिए, 'B' और उससे नीचे की श्रेणी के स्टेशनों पर एक रिफ्रेशमेंट रूम कितने यूनिट के बराबर होता है?",
+      "options": [
+        "(A) ½ unit /आधा यूनिट",
+        "(B) 1 unit /एक यूनिट",
+        "(C) 2 units /दो यूनिट",
+        "(D) 5 units/ पांच यूनिट"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 70,
+      "q": "Which group of States falls entirely in Region 'C' under the Official Language Rules?\nराजभाषा नियमों के अंतर्गत राज्यों का कौन-सा समूह पूर्णतः क्षेत्र 'ग' में आता है?",
+      "options": [
+        "(A) Tamil Nadu, Kerala, Karnataka / तमिलनाडु, केरल, कर्नाटक",
+        "(B) Gujarat, Maharashtra, Punjab / गुजरात, महाराष्ट्र, पंजाब",
+        "(C) Bihar, Uttar Pradesh, Madhya Pradesh / बिहार, उत्तर प्रदेश, मध्यप्रदेश",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 71,
+      "q": "As per the ex-gratia rates revised in 2023, the ex-gratia for death in an untoward incident is:\n2023 में संशोधित अनुग्रह राशि की दरों के अनुसार, किसी अप्रिय घटना में मृत्यु होने पर अनुग्रह राशि इस प्रकार है:",
+      "options": [
+        "(A) 50000",
+        "(B) 150000",
+        "(C) 500000",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 72,
+      "q": "N.T.R in relation to Goods freight charges stands for_\nमाल ढुलाई शुल्क के संबंध में N.T.R का मतलब है –",
+      "options": [
+        "(A) Net Tariff Rate/नेट शुद्ध टैरिफ दर",
+        "(B) Normal Tariff Rate/ सामान्य टैरिफ दर",
+        "(C) Normal Traffic Rate/ सामान्य ट्रैफ़िक दर",
+        "(D) Net Traffic Rate/ नेट ट्रैफ़िक दर"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 73,
+      "q": "Deen Dayalu coaches are ______\nदीन दयालु कोच हैं:",
+      "options": [
+        "(A) Reserved AC chair cars for short-distance journeys / कम दूरी की यात्रा हेतु आरक्षित AC चेयर कार",
+        "(B) Glass-roofed coaches for tourist routes / पर्यटन मार्गों हेतु काँच की छत वाले कोच",
+        "(C) General second class coaches for unreserved passengers with improved amenities for long-distance trains / लंबी दूरी की ट्रेनों में बिना आरक्षण वाले यात्रियों के लिए बेहतर सुविधाओं वाले सामान्य द्वितीय श्रेणी के कोच",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 74,
+      "q": "Who among the following nations is not a member of BRICS?\nकौन सा देश ब्रिक्स (BRICS) का सदस्य नहीं है?",
+      "options": [
+        "(A) India/ भारत",
+        "(B) China /चीन",
+        "(C) Russia /रूस",
+        "(D) Japan /जापान"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 75,
+      "q": "Which Rule deals with 'Penalties' in The Railway Servants( D&amp; AR) Rules, 1968?\nरेलवे सर्वेंट्स (D&amp;AR) रूल्स, 1968 में कौन-सा नियम 'दंड' (Penalties) से संबंधित है?",
+      "options": [
+        "(A) Rule 5/ नियम 5",
+        "(B) Rule 6/ नियम 6",
+        "(C) Rule 7/ नियम 7",
+        "(D) Rule 8/ नियम 8"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 76,
+      "q": "What is the one time registration fee for bidding in e-auction in Indian Railways?\nभारतीय रेलवे में ई-नीलामी में बोली लगाने के लिए एक बार का पंजीकरण शुल्क कितना है?",
+      "options": [
+        "(A) Rs 5000",
+        "(B) Rs 10000",
+        "(C) Rs 15000",
+        "(D) None of the above उपरोक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 77,
+      "q": "The first Tejas Express, introduced in 2017, ran between:\n2017 में शुरू की गई पहली तेजस एक्सप्रेस किनके बीच चली?",
+      "options": [
+        "(A) Chennai Egmore and Madurai / चेन्नई एग्मोर और मदुरै",
+        "(B) Lucknow and New Delhi / लखनऊ और नई दिल्ली",
+        "(C) Mumbai CSMT and Karmali (Goa) / मुंबई CSMT और करमाली (गोवा)",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 78,
+      "q": "New Jalpaiguri Railway Station falls under which NSG category of station?\nनई जलपाईगुड़ी रेलवे स्टेशन, स्टेशनों की किस NSG श्रेणी के अंतर्गत आता है?",
+      "options": [
+        "(A) NSG-1 / एनएसजी-1",
+        "(B) NSG–2 / एनएसजी-2",
+        "(C) NSG – 3 / एनएसजी-3",
+        "(D) NSG – 4 / एनएसजी-4"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 79,
+      "q": "UTS on Mobile was first introduced in:\nUTS on Mobile सबसे पहले कहाँ शुरू किया गया?",
+      "options": [
+        "(A) Mumbai suburban section / मुंबई उपनगरीय खंड",
+        "(B) Chennai suburban section / चेन्नई उपनगरीय खंड",
+        "(C) Delhi area / दिल्ली क्षेत्र",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 80,
+      "q": "The 'OSOP' scheme was announced in:\nओएसओपी' योजना की घोषणा किसमें की गई?",
+      "options": [
+        "(A) Union Budget 2022-23 / केंद्रीय बजट 2022-23",
+        "(B) Union Budget 2020-21 / केंद्रीय बजट 2020-21",
+        "(C) Railway Budget 2016-17 / रेल बजट 2016-17",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 81,
+      "q": "RELHS stand for –\nRELHS का मतलब?",
+      "options": [
+        "(A) Railway Employees Limited Health Scheme / रेलवे कर्मचारी लिमिटेड स्वास्थ्य योजना",
+        "(B) Railway Employees Liberalized Health Scheme / रेलवे कर्मचारी लिबराइज्ड स्वास्थ्य योजना",
+        "(C) Retired Employees Liberalized Health Scheme/ सेवानिवृत्त कर्मचारी लिबराइज्ड स्वास्थ्य योजना",
+        "(D) Retired Employees Limited Health Scheme./ सेवानिवृत्त कर्मचारी लिमिटेड स्वास्थ्य योजना"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 82,
+      "q": "When is Hindi Divas celebrated?\nहिन्दी दिवस कब मनाया जाता है?",
+      "options": [
+        "(A) 14th September /14 सितंबर",
+        "(B) 14th November / 14 नवंबर",
+        "(C) 14h December / 14 दिसंबर",
+        "(D) None of the above/ इनमें से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 83,
+      "q": "The main function of the Traffic Inspector of Accounts (TIA) is:\nट्रैफिक इंस्पेक्टर ऑफ अकाउंट्स (TIA) का मुख्य कार्य है",
+      "options": [
+        "(A) Revenue Protection &amp; Leakage Detection/ राजस्व सुरक्षा और लीकेज का पता लगाना",
+        "(B) Compliance &amp; Financial Discipline/ अनुपालन और वित्तीय अनुशासन",
+        "(C) Station Record Inspection &amp; Guidance to Staff / स्टेशन रिकॉर्ड का निरीक्षण और कर्मचारियों को मार्गदर्शन",
+        "(D) All of the above / उपरोक्त सभी"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 84,
+      "q": "The Consumer Protection Act, 2019 came into force in the year:\nउपभोक्ता संरक्षण अधिनियम, 2019 किस वर्ष लागू हुआ?",
+      "options": [
+        "(A) 2019",
+        "(B) 2020",
+        "(C) 2021",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 85,
+      "q": "In Railways EIMWB stands for _____\nरेलवे में EIMWB का मतलब है ____",
+      "options": [
+        "(A) Electronic Invalid Weigh Bridge/ इलेक्ट्रॉनिक इनवैलिड वे ब्रिज",
+        "(B) Electronic In Motion Weigh Bridge/ इलेक्ट्रॉनिक इन-मोशन वे ब्रिज",
+        "(C) Electrical Intergraded Mechanized Weigh Bridge/ इलेक्ट्रिकल इंटीग्रेटेड मैकेनाइज्ड वे ब्रिज",
+        "(D) Electronic Intergraded Mechanized Weigh Bridge/ इलेक्ट्रॉनिक इंटीग्रेटेड मैकेनाइज्ड वे ब्रिज"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 86,
+      "q": "………..is a charge-sheet used for Major Penalty in Railways.\nरेलवे में बड़ी शास्ति (Major Penalty) के लिए इस्तेमाल होने वाली आरोप-पत्र (charge-sheet)",
+      "options": [
+        "(A) SF 1",
+        "(B) SF 5",
+        "(C) SF- 9",
+        "(D) None of these/ इनमें से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 87,
+      "q": "Which of the following Plan Heads pertains to Commercial Department?\nनिम्नलिखित में से कौन-सा प्लान हेड कमर्शियल विभाग से संबंधित है?",
+      "options": [
+        "(A) 35",
+        "(B) 64",
+        "(C) 42",
+        "(D) 53"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 88,
+      "q": "STBA applicant should be a resident residing in___\nSTBA आवेदक को __ का निवासी होना चाहिए",
+      "options": [
+        "(A) Anywhere in India / भारत में कहीं भी",
+        "(B) Local district / स्थानीय जिला",
+        "(C) In the state / राज्य में",
+        "(D) Adjacent District/ पड़ोसी जिला"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 89,
+      "q": "In the entire service career maximum how many days 'Leave Not Due' can be sanctioned.\nपूरे सेवाकाल में अधिकतम कितने दिन अर्जन शोध्य अवकाश स्वीकृत किया जा सकता है?",
+      "options": [
+        "(A) 360",
+        "(B) 120",
+        "(C) 180",
+        "(D) 100"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 90,
+      "q": "The categorization of stations for provision of passenger amenities is revised once in every_ years.\nयात्री सुविधाओं के प्रावधान के लिए स्टेशनों का वर्गीकरण प्रत्येक ____ वर्ष में एक बार संशोधित किया जाता है।",
+      "options": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 5",
+        "(D) 10"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 91,
+      "q": "What is the full form of HCW in Railway freight traffic?\nरेलवे माल यातायात में HCW का पूर्ण रूप क्या है?",
+      "options": [
+        "(A) High Capacity Wagon / हाई कैपेसिटी वैगन",
+        "(B) Heavy Cargo Wagon / हेवी कार्गो वैगन",
+        "(C) High Cargo Wagon / हाई कार्गो वैगन",
+        "(D) Heavy Capacity Wagon / हेवी कैपेसिटी वैगन"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 92,
+      "q": "The National Green Tribunal was established under the National Green Tribunal Act of:\nराष्ट्रीय हरित अधिकरण की स्थापना किस वर्ष के राष्ट्रीय हरित अधिकरण अधिनियम के अंतर्गत की गई?",
+      "options": [
+        "(A) 2010",
+        "(B) 2006",
+        "(C) 2014",
+        "(D) None of the above/ उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 93,
+      "q": "____ is the competent authority to introduce Round The Clock working at Railway Goods sheds.\nरेलवे गुड्स शेड में चौबीसों घंटे काम शुरू करने के लिए ____ सक्षम प्राधिकारी है।",
+      "options": [
+        "(A) DRM/ डीआरएम",
+        "(B) PCCM/ पीसीसीएम",
+        "(C) PCOM/ पीसीओएम",
+        "(D) GM/ जीएम"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 94,
+      "q": "What is wagon detention charge beyond Free Time called?\nफ्री टाइम के बाद लगने वाले वैगन डिटेंशन चार्ज को क्या कहा जाता है?",
+      "options": [
+        "(A) Wharfage / व्हार्फेज",
+        "(B) Demurrage / डेमरेज",
+        "(C) Diversion / डायवर्जन",
+        "(D) Congestion / कंजेशन"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 95,
+      "q": "Which statement best describes a Parcel Cargo Express Train (PCET)?\nपार्सल कार्गो एक्सप्रेस ट्रेन (PCET) का सबसे सही वर्णन कौन-सा है?",
+      "options": [
+        "(A) A passenger train with one attached parcel van / एक संलग्न पार्सल वैन वाली यात्री गाड़ी",
+        "(B) A goods train carrying only containers / केवल कंटेनर ले जाने वाली मालगाड़ी",
+        "(C) A time-tabled train of parcel vans running on a fixed schedule / निश्चित समय-सारणी पर चलने वाली पार्सल वैनों की समय-सारणीबद्ध गाड़ी",
+        "(D) None of the above. / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 96,
+      "q": "Is legally Divorced daughter of a Railway employee eligible for availing Railway Pass if included in the family declaration?\nक्या रेलवे कर्मचारी की कानूनी रूप से तलाकशुदा बेटी रेलवे पास प्राप्त करने के लिए पात्र है यदि पारिवारिक घोषणा में शामिल है?",
+      "options": [
+        "(A) Yes, provided she is wholly dependent on the railway employee and meets the dependency criteria. / हाँ, बशर्ते वह पूरी तरह से रेलवे कर्मचारी पर निर्भर हो और निर्भरता के मानदंडों को पूरा करती हो।",
+        "(B) No, divorced daughters are strictly excluded from the definition of family under all circumstances. / नहीं, तलाकशुदा बेटियों को हर हाल में परिवार की परिभाषा से पूरी तरह बाहर रखा गया है।",
+        "(C) Yes, but she can only be included in the passes of gazetted officers. / हाँ, लेकिन उन्हें केवल राजपत्रित अधिकारियों (गैजेटेड ऑफिसर्स) के पास में ही शामिल किया जा सकता है।",
+        "(D) Yes, but she is only eligible until she reaches 21 years of age. / हाँ, लेकिन वह केवल 21 साल की उम्र तक ही पात्र है।"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 97,
+      "q": "The Joint Parcel Product (JPP) is collaboration between Indian Railways and:\nसंयुक्त पार्सल उत्पाद (JPP) भारतीय रेल और किसके बीच सहयोग है?",
+      "options": [
+        "(A) CONCOR / कॉनकॉर",
+        "(B) IRCTC / आईआरसीटीसी",
+        "(C) India Post / भारतीय डाक",
+        "(D) None of the above / उपर्युक्त में से कोई नहीं"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 98,
+      "q": "Railway employees are eligible for advance credit of how many days LAP in their leave account every year?\nरेलवे कर्मचारी प्रति वर्ष कितने दिनों के एलएपी के लिए अग्रिम क्रेडिट के पात्र हैं?",
+      "options": [
+        "(A) 30 days / 30 दिन",
+        "(B) 20 days/ 20 दिन",
+        "(C) 15 days / 15 दिन",
+        "(D) 8 days/ 8 दिन"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 99,
+      "q": "……………Handles the Electronic refund process of e-tickets.\n……….. ई-टिकटों की इलेक्ट्रॉनिक रिफंड प्रक्रिया को संभालता है।",
+      "options": [
+        "(A) Zonal Railway / क्षेत्रीय रेलवे",
+        "(B) IRCTC / आईआरसीटीसी",
+        "(C) Divisional Railways / मंडल रेलवे",
+        "(D) None of these. / इनमें से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 100,
+      "q": "What is the script of Rajbhasa Hindi?\nराजभाषा हिंदी की लिपि क्या है?",
+      "options": [
+        "(A) Devanagari /देवनागरी",
+        "(B) Roman /रोमन",
+        "(C) Gurumukhi /गुरुमुखी",
+        "(D) None of the above /इनमें से कोई नहीं"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 101,
+      "q": "Stations categorized as NSG-1 should have minimum annual originating earnings of ____\nNSG-1 श्रेणी के रूप में वर्गीकृत स्टेशनों की न्यूनतम वार्षिक प्रारंभिक आय ………….होनी चाहिए",
+      "options": [
+        "(A) >500 Crores",
+        "(B) >200 Crores",
+        "(C) >700 Crores",
+        "(D) > 50 Crores"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 102,
+      "q": "In Indian Railways Plan Head 53 relates to which of the following subjects :\nभारतीय रेल में प्लान हेड 53 का संबंध कौन से विषयों में प्रयोग होते हैं?",
+      "options": [
+        "(A) Customer Amenities / ग्राहकों के लिए सुविधाएं",
+        "(B) Staff Amenities / कर्मचारी सुविधाएँ",
+        "(C) Computerization / कम्प्यूटरीकरण",
+        "(D) Medical Facilities/ चिकित्सा सुविधाएँ"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 103,
+      "q": "Which Article of the Constitution provides for a Commission and a Committee of Parliament on Official Language?\nसंविधान का कौन-सा अनुच्छेद राजभाषा आयोग और संसदीय समिति का प्रावधान करता है?",
+      "options": [
+        "(A) Article 343 / अनुच्छेद 343",
+        "(B) Article 344 / अनुच्छेद 344",
+        "(C) Article 346 / अनुच्छेद 346",
+        "(D) None of the above / उपयुक्त में से कोई नहीं"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 104,
+      "q": "Which of the following is NOT a ground for exoneration of the Railway Administration under Section 102?\nधारा 102 के अंतर्गत रेल प्रशासन की दायित्व-मुक्ति का आधार निम्नलिखित में से कौन-सा नहीं है?",
+      "options": [
+        "(A) Fraud committed by the consignor or consignee / परेषक या परेषिती द्वारा किया गया कपट",
+        "(B) Riots, strikes or lock-outs / दंगे, हड़ताल या तालाबंदी",
+        "(C) Indirect or consequential losses, or loss of a particular market / अप्रत्यक्ष या परिणामी हानि, या किसी विशेष बाज़ार की हानि",
+        "(D) Theft from a wagon due to negligence of railway staff / रेल कर्मचारियों की लापरवाही से वैगन से चोरी"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 105,
+      "q": "This Department deals with initial appointments, promotions, leaves &amp; re-appointments of non-gazetted staff in Railways.\nयह विभाग रेलवे में नॉन-गजेटेड कर्मचारियों की शुरुआती नियुक्तियों, पदोन्नतियों, छुट्टियों और पुनर्नियुक्तियों से संबंधित मामलों को देखता है।",
+      "options": [
+        "(A) Statistical Deptt / सांख्यिकी विभाग",
+        "(B) Electrical Deptt/ विद्युत विभाग.",
+        "(C) Personnel Deptt./ कार्मिक विभाग",
+        "(D) Operating Department / परिचालन विभाग"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 106,
+      "q": "Izzat season tickets are issued to those whose monthly income is less than_\nइज्जत सीजन टिकट उन लोगों को जारी किए जाते हैं जिनकी मासिक आय ... तक है।",
+      "options": [
+        "(A) 4000",
+        "(B) 2000",
+        "(C) 5000",
+        "(D) 1500"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 107,
+      "q": "The Chairman of the ZRUCC committee is_\nZRUCC समिति के अध्यक्ष हैं?",
+      "options": [
+        "(A) Principal Chief Commercial Manager/ प्रधान मुख्य वाणिज्य प्रबंधक",
+        "(B) Principal Chief Operating Manager/ प्रधान मुख्य परिचालन प्रबंधक",
+        "(C) General Manager/ महाप्रबंधक",
+        "(D) Dy. General Manager / उप महाप्रबंधक"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 108,
+      "q": "Parcel earning in Railways is a component of ……….\nरेलवे में पार्सल से होने वाली कमाई ……../ का एक हिस्सा है।",
+      "options": [
+        "(A) Other Coaching earnings/ अन्य कोचिंग आय",
+        "(B) Non Fare Revenue/ गैर-किराया राजस्व",
+        "(C) Sundries Earnings / विविध आय",
+        "(D) None of these / इनमें से कोई नहीं।"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 109,
+      "q": "The main Narrow Gauge Railway in the N.F Railway is …..?\nपूर्वोत्तर सीमांत रेलवे का मुख्य नैरो गेज (छोटी लाइन) रेलवे है..?",
+      "options": [
+        "(A) Haflong and Sabroom / हाफलोंग और सब्रूम",
+        "(B) Lumding–Dibrugarh / लमडिंग–डिब्रूगढ़",
+        "(C) Itanagar and Naharlagun / ईटानगर और नाहरलागुन",
+        "(D) Darjeeling Himalayan Railway/दार्जिलिंग हिमालयन रेलवे"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 110,
+      "q": "In which year was the Bairabi- Sairang Railway line opened for passenger traffic?\nबैराबी-सैरांग रेलवे लाइन यात्री यातायात के लिए किस साल में खोली गई थी?",
+      "options": [
+        "(A) 2004",
+        "(B) 2024",
+        "(C) 2025",
+        "(D) 1994"
+      ],
+      "answer": 2
+    }
+  ]
+};
+</script>
+<!-- PAPER DATA END -->
+
+<script>
+const $ = id => document.getElementById(id);
+const Q = PAPER.questions;
+let picks, cur, end, tick;
+const name = PAPER.title + " " + PAPER.year;
+$("title").textContent = document.title = name;
+
+const head = q => (q.passage ? `<div class="text muted">${q.passage}</div>` : "") +
+  `<div class="text"><b>${q.n}.</b> ${q.q}</div>`;
+
+function show(i) {
+  cur = i;
+  const q = Q[i];
+  $("question").innerHTML = head(q) + q.options.map((o, k) =>
+    `<button class="opt${picks[i] === k ? " sel" : ""}" data-k="${k}">${o}</button>`).join("");
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === Q.length - 1;
+  [...$("palette").children].forEach((b, k) =>
+    b.className = k === i ? "cur" : picks[k] !== null ? "done" : "");
+}
+
+function clock() {
+  const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  $("bar").textContent = "Time left " + (h ? h + ":" : "") +
+    String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("bar").classList.toggle("low", s <= 60);
+  if (!s) finish();
+}
+
+function start() {
+  clearInterval(tick);
+  picks = Q.map(() => null);
+  end = Date.now() + Q.length * PAPER.secondsPerQuestion * 1000;
+  $("quiz").hidden = false;
+  $("result").hidden = true;
+  $("palette").innerHTML = Q.map((q, i) => `<button data-i="${i}">${q.n}</button>`).join("");
+  show(0);
+  tick = setInterval(clock, 500);
+  clock();
+  scrollTo(0, 0);
+}
+
+function finish() {
+  clearInterval(tick);
+  let right = 0, wrong = 0, skipped = 0, unscored = 0;
+  const review = Q.map((q, i) => {
+    const p = picks[i];
+    let cls = "", status;
+    if (q.answer === null) { unscored++; status = "Unscored"; }
+    else if (p === null) { skipped++; status = "Skipped"; }
+    else if (p === q.answer) { right++; cls = "ok"; status = "Correct"; }
+    else { wrong++; cls = "no"; status = "Wrong"; }
+    return `<section class="card rev ${cls}">${head(q)}<b>${status}</b>
+      <div>Your answer: ${p === null ? "None" : q.options[p]}</div>
+      ${q.answer === null ? "" : `<div>Correct answer: ${q.options[q.answer]}</div>`}</section>`;
+  }).join("");
+  const score = +(right * PAPER.marks - wrong * PAPER.negative).toFixed(2);
+  const max = +((Q.length - unscored) * PAPER.marks).toFixed(2);
+  $("result").innerHTML = `<section class="card"><h2>Score: ${score} / ${max}</h2>
+    <div>Correct ${right}, wrong ${wrong}, skipped ${skipped}, unscored ${unscored}</div>
+    <button class="btn primary submit" id="retake">Retake</button></section>${review}`;
+  $("retake").onclick = start;
+  $("quiz").hidden = true;
+  $("result").hidden = false;
+  scrollTo(0, 0);
+}
+
+$("question").onclick = e => {
+  const b = e.target.closest(".opt");
+  if (b) { picks[cur] = +b.dataset.k; show(cur); }
+};
+$("palette").onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => show(cur + 1);
+$("submit").onclick = finish;
+start();
+</script>
+</body>
+</html>
