@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f0fdfa;color:#134e4a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:auto}
+header,.card{border-radius:16px;padding:20px;margin-bottom:16px}
+header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff}
+h1{margin:0;font-size:1.35rem}
+h2{color:#0f766e;margin:0 0 8px}
+.card{background:#fff;border:1px solid #ccfbf1;box-shadow:0 4px 16px rgba(15,118,110,.08);overflow-x:auto}
+#bar{position:sticky;top:0;z-index:2;background:#0f766e;color:#fff;border-radius:10px;padding:10px 16px;margin-bottom:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#bar.low{background:#dc2626}
+.text{white-space:pre-line;margin-bottom:14px}
+.card img{max-width:100%}
+table{border-collapse:collapse}td,th{border:1px solid #ccfbf1;padding:4px 10px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer}
+button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:10px}
+.opt:hover{border-color:#14b8a6}
+.opt.sel{background:#ccfbf1;border-color:#0d9488}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.btn{padding:11px 20px;background:#e2e8f0}
+.primary{background:#0d9488;color:#fff}
+.primary:hover:enabled{background:#0f766e}
+.submit{background:#059669;color:#fff;margin-top:18px}
+#palette{display:grid;grid-template-columns:repeat(auto-fill,46px);gap:9px}
+#palette button{aspect-ratio:1;background:#e2e8f0;border:2px solid transparent;padding:0}
+#palette .done{background:#ccfbf1;border-color:#0d9488}
+#palette .cur{background:#0d9488;border-color:#0d9488;color:#fff}
+@media(max-width:600px){#palette{grid-template-columns:repeat(7,1fr);gap:7px}}
+.rev{border-left:5px solid #94a3b8}
+.rev.ok{border-color:#059669;background:#ecfdf5}
+.rev.no{border-color:#dc2626;background:#fef2f2}
+.muted{color:#64748b}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filt{padding:8px 14px;background:#e2e8f0}
+.filt.primary{background:#0d9488;color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1></header>
+<div id="quiz">
+  <div id="bar"></div>
+  <section class="card">
+    <div id="question"></div>
+    <div class="nav">
+      <button class="btn" id="prev">Previous</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </section>
+  <section class="card">
+    <div id="palette"></div>
+    <button class="btn submit" id="submit">Submit</button>
+  </section>
+</div>
+<div id="result" hidden></div>
+</main>
+
+<!-- PAPER DATA START (the only part that changes) -->
+<script>
+const PAPER = {
+  "title": "Commercial Cum Ticket Supervisor CCTS (Paper D, pp.325-358)",
+  "year": "Undated",
+  "secondsPerQuestion": 32.72727272727273,
+  "marks": 1,
+  "negative": 0,
+  "questions": [
+    {
+      "n": 1,
+      "q": "Indian Railway has introduced_ Trains to promote tourism in our country.",
+      "options": [
+        "(A) Bharat Gaurav trains",
+        "(B) Bullet trains",
+        "(C) MEMU",
+        "(D) high speed trains"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 2,
+      "q": "ATM stands for _",
+      "options": [
+        "(A) Automated Ticket Machine",
+        "(B) Automated Teller Machine",
+        "(C) Automatic Ticket Machine",
+        "(D) Automatic Teller Machine"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 3,
+      "q": "In Rail MADAD, MADAD stands for _____",
+      "options": [
+        "(A) Mobile Application for Demand Assistance During transit",
+        "(B) Mobile Application for Demand Assistance During travel",
+        "(C) Mobile Application for Desired Assistance During travel",
+        "(D) Mobile Application for Desired Assistance During transit"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 4,
+      "q": "A halt station can be opened by GM on the fulfilment of which of the following conditions? (1) There is a financial justification (2) The proposal is feasible from Operating and engineering side (3) Capital cost to be worked out without shramdaan",
+      "options": [
+        "(A) Only 1",
+        "(B) Only 1&amp;2",
+        "(C) Only 2&amp; 3",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 5,
+      "q": "The Objectives of OSOP scheme is: a) Promoting 'Vocal for Local' vision of Government of India. b) Providing a market for the local/indigenous products. c) Creating additional income opportunities for the marginalised sections of society. d) All of the above",
+      "options": [
+        "(A) Promoting 'Vocal for Local' vision of Government of India",
+        "(B) Providing a market for the local/indigenous products",
+        "(C) Creating additional income opportunities for the marginalised sections of society",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 6,
+      "q": "How many times of basic fare of AC chair car class of Shatabdi train is being charged in Vande Bharat Express?",
+      "options": [
+        "(A) 1.2 times",
+        "(B) 1.3 times",
+        "(C) 1.4 times",
+        "(D) 1.5 times"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 7,
+      "q": "Under which Rule of DAR in Enquiry officer nominated?",
+      "options": [
+        "(A) Rule-9",
+        "(B) Rule-5",
+        "(C) Rule-4",
+        "(D) Rule-10"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 8,
+      "q": "For management of Retiring rooms departmentally by IRCTC, revenue shall be shared in the ratio of _ between IRCTC and Railway?",
+      "options": [
+        "(A) 85:15",
+        "(B) 60:40",
+        "(C) 65:35",
+        "(D) 75:25"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 9,
+      "q": "What is the revenue share of Railways for catering units awarded by IRCTC?",
+      "options": [
+        "(A) 20%",
+        "(B) 30%",
+        "(C) 40%",
+        "(D) 25%"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 10,
+      "q": "How many days of LHAP in a year, can be credited to an employee?",
+      "options": [
+        "(A) 30 days",
+        "(B) 10 days",
+        "(C) 20 days",
+        "(D) 12 days"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 11,
+      "q": "The Staff of NFR Railway are entitled to avail extra Casual leave of how many days?",
+      "options": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 2"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 12,
+      "q": "Refund on a confirmed tatkal reservation ticket, when cancelled, under normal conditions is.",
+      "options": [
+        "(A) 100% of Fare",
+        "(B) Not granted",
+        "(C) 25% fare",
+        "(D) 50% fare"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 13,
+      "q": "Abbreviate 'RLWL'.",
+      "options": [
+        "(A) Remote location waiting list",
+        "(B) Remote location waiting letter",
+        "(C) Reserve location waiting list",
+        "(D) Railway location waiting list"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 14,
+      "q": "First Vande Bharat train in India ran between these 2 cities",
+      "options": [
+        "(A) Delhi to Agra",
+        "(B) Delhi to Allahabad",
+        "(C) Delhi to Varanasi",
+        "(D) None of the above"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 15,
+      "q": "Paternity Leave is admissible to a male Railway servant, during the confinement of his wife for child birth up to_ from the date of delivery of the child.",
+      "options": [
+        "(A) five months",
+        "(B) six months",
+        "(C) upto 40 days",
+        "(D) upto 1 year"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 16,
+      "q": "Employee refusing promotion will be debarred for future promotion for a period of",
+      "options": [
+        "(A) 3 months",
+        "(B) 6 months",
+        "(C) 1 year",
+        "(D) Till next empanelment"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 17,
+      "q": "A Railway Employee can be permitted to avail Encashment of leave on Average pay upto_ days.",
+      "options": [
+        "(A) 20",
+        "(B) 5",
+        "(C) 15",
+        "(D) 10"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 18,
+      "q": "Check Soldier Ticket is issued in exchange of Military Warrant No.",
+      "options": [
+        "(A) IAFT 1707",
+        "(B) IAFT 1707A",
+        "(C) IAFT 1720",
+        "(D) IAFT 1752"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 19,
+      "q": "Which Railway Board Commercial Circular issued Operation of Theme-based \"Bharat Gaurav Trains\" over Indian Railways?",
+      "options": [
+        "(A) Commercial Circular No.15 of 2021",
+        "(B) Commercial Circular No.14 of 2021",
+        "(C) Commercial Circular No.01 of 2021",
+        "(D) Commercial Circular No.02 of 2021"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 20,
+      "q": "Which is the first station over South Central Railway to be handed over for development by IRSDC?",
+      "options": [
+        "(A) Tirupati",
+        "(B) Vijayawada",
+        "(C) Secunderabad",
+        "(D) Hyderabad"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 21,
+      "q": "Luggage booked with passenger will be charged_ times of scale 'L'",
+      "options": [
+        "(A) 2",
+        "(B) 1.5",
+        "(C) 1",
+        "(D) 3"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 22,
+      "q": "\"Demurrage\" is levied for:",
+      "options": [
+        "(A) Detention of rolling stock",
+        "(B) Delivery delay",
+        "(C) Non-payment of freight",
+        "(D) Wrong delivery"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 23,
+      "q": "Concessions are NOT granted in:",
+      "options": [
+        "(A) Rajdhani Express",
+        "(B) Shatabdi Express",
+        "(C) Garib Rath",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 24,
+      "q": "Penalty for travelling without ticket includes fare +:",
+      "options": [
+        "(A) 50",
+        "(B) 280",
+        "(C) Excess charge",
+        "(D) GST"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 25,
+      "q": "Under IRCM, the Station Master must submit the Daily Train Cash Remittance to the cash office within:",
+      "options": [
+        "(A) 24 hours",
+        "(B) Next working day",
+        "(C) 12 hours",
+        "(D) By the scheduled remittance day only"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 26,
+      "q": "Under IRCM, under-charges detected after delivery of goods must be recovered within:",
+      "options": [
+        "(A) 15 days",
+        "(B) 1 month",
+        "(C) 3 months",
+        "(D) 6 months"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 27,
+      "q": "Rail Madad was rolled out on:",
+      "options": [
+        "(A) 15-07-2019",
+        "(B) 15-08-2019",
+        "(C) 15-08-2018",
+        "(D) None of the above"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 28,
+      "q": "DFC stands for",
+      "options": [
+        "(A) Dedicated Finance Corridor",
+        "(B) Dedicated Force Corridor",
+        "(C) Dedicated Freight Corridor",
+        "(D) Dedicated Flexible Corridor"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 29,
+      "q": "The authority that finalizes \"Preferential Freight Traffic Orders\" is:",
+      "options": [
+        "(A) PCCM",
+        "(B) PCOM",
+        "(C) GM",
+        "(D) CRB"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 30,
+      "q": "For Basic Passenger Fares calculation for Air Conditioned 2-Tier (AC 2-Tier) services in the 1001-1250 km range, what are the common distance slabs used?",
+      "options": [
+        "(A) 25 Kilometers",
+        "(B) 50 Kilometers",
+        "(C) 10 Kilometers",
+        "(D) 100 Kilometers"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 31,
+      "q": "For the purpose of accounting and commercial terminology, when does a \"Day\" begin and end?",
+      "options": [
+        "(A) From sunrise to sunset.",
+        "(B) From 06.00 hours to 06.00 hours the next day.",
+        "(C) From midnight to midnight (00.00 hours to 24.00 hours).",
+        "(D) From the arrival of the first train to the departure of the last train."
+      ],
+      "answer": 2
+    },
+    {
+      "n": 32,
+      "q": "What is the specific term for the charge levied by a railway administration for the carriage of passengers?",
+      "options": [
+        "(A) Rate",
+        "(B) Freight",
+        "(C) Fare",
+        "(D) Percentage Charge"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 33,
+      "q": "How many sets of Post Retirement Complementary passes are admissible to Group A &amp; B officers with Railway service more than 20 years but less than 25 years?",
+      "options": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 2",
+        "(D) None"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 34,
+      "q": "What does TOC mean in the e-File of e-office module?",
+      "options": [
+        "(A) Table of Control",
+        "(B) Title of correspondence",
+        "(C) Table of Correspondence",
+        "(D) Table of Contents"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 35,
+      "q": "At Divisional level, permission for stacking of goods can be given upto a maximum of days.",
+      "options": [
+        "(A) 10",
+        "(B) 15",
+        "(C) 18",
+        "(D) 20"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 36,
+      "q": "The basic object of Right to information Act:",
+      "options": [
+        "(A) To empower the citizens",
+        "(B) Promote the transparency and accountability in the working of the Government",
+        "(C) Contain corruption",
+        "(D) All the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 37,
+      "q": "The second letter of the class name of a locomotive engine denotes",
+      "options": [
+        "(A) Railway",
+        "(B) Diesel/Electric",
+        "(C) Year",
+        "(D) None"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 38,
+      "q": "What is the schedule of power for waiver of demurrage charges of DRM?",
+      "options": [
+        "(A) Rs.25000/- per wagon",
+        "(B) Rs.20000/- per wagon",
+        "(C) Rs.10000/- per wagon",
+        "(D) Rs.50000/- per wagon"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 39,
+      "q": "The RRN printed on charge slip of POS transaction stands for",
+      "options": [
+        "(A) Receiver Registration Number",
+        "(B) Reference retrieval number",
+        "(C) Railway Receipt Number",
+        "(D) Rupee Receipt Number"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 40,
+      "q": "Price of the Platform ticket can be increased during holidays, festivals etc with the approval of _.",
+      "options": [
+        "(A) PCCM",
+        "(B) DRM",
+        "(C) GM",
+        "(D) Sr.DCM"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 41,
+      "q": "Registration fees per BG wagon is Rs.",
+      "options": [
+        "(A) 5000",
+        "(B) 6000",
+        "(C) 10000",
+        "(D) 50000"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 42,
+      "q": "Who is legally responsible for the correctness or completeness of the particulars furnished in the Forwarding Note?",
+      "options": [
+        "(A) The Goods Clerk",
+        "(B) The Station Master",
+        "(C) The Consignor",
+        "(D) The Destination Railway"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 43,
+      "q": "What is GMU?",
+      "options": [
+        "(A) General Major Unit",
+        "(B) General Minimum Unit",
+        "(C) General Minor Unit",
+        "(D) Generic Minor Unit"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 44,
+      "q": "Abbreviate 'LSWP'.",
+      "options": [
+        "(A) Lumpsum Works Property",
+        "(B) Lumpsum Works Programme",
+        "(C) Lumpsum Works Plan",
+        "(D) Lumpsum Works Preparation"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 45,
+      "q": "What is the maximum monetary liability calculated per kilogram for the loss of a consignment booked as personal baggage if its value is not declared?",
+      "options": [
+        "(A) Rs. 50 per kg",
+        "(B) Rs. 100 per kg",
+        "(C) Rs. 200 per kg",
+        "(D) Rs. 6000 per head"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 46,
+      "q": "FOIS generated RR's contains __ digits",
+      "options": [
+        "(A) 6",
+        "(B) 8",
+        "(C) 9",
+        "(D) 10"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 47,
+      "q": "What are the maximum dimensions of package acceptable for booking in parcel traffic?",
+      "options": [
+        "(A) 2 m. x 1.5 m. x 1.25 m",
+        "(B) 3 m. x 1.5 m. x 1.25 m",
+        "(C) 2 m. x 2 m. x 1.25 m",
+        "(D) 2 m. x 1.5 m. x 1 m"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 48,
+      "q": "The reserve price for establishing PMBJK shall be",
+      "options": [
+        "(A) Rs.10,000/-",
+        "(B) Rs.15,000/-",
+        "(C) Rs.50,000/-",
+        "(D) NIL"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 49,
+      "q": "What is full form of IREPS?",
+      "options": [
+        "(A) Indian Railways E-Procurement System",
+        "(B) Indian Railway E-Production System",
+        "(C) Indian Railway E-Processing System",
+        "(D) Indian Railways E-Policy System"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 50,
+      "q": "To avail advance booking of parcel space, the party must deposit what percentage of the full freight?",
+      "options": [
+        "(A) 10%",
+        "(B) 25%",
+        "(C) 50%",
+        "(D) 100% (Full Freight)"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 51,
+      "q": "First section that was electrified over Indian Railways",
+      "options": [
+        "(A) Bombay VT-Kurla",
+        "(B) Chennai-Vijayawada",
+        "(C) Kolkata-Delhi",
+        "(D) Delhi-Agra"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 52,
+      "q": "What is the planned length of Dedicated Freight Corridor?",
+      "options": [
+        "(A) 3500 km",
+        "(B) 4200 km",
+        "(C) 3300 km",
+        "(D) 2800 km"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 53,
+      "q": "How many total zones are there in Indian Railways?",
+      "options": [
+        "(A) 16",
+        "(B) 17",
+        "(C) 18",
+        "(D) 19"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 54,
+      "q": "What is the amount of Ex-gratia to be given to family of a person in case of death in train accident?",
+      "options": [
+        "(A) Rs. 5,00,000",
+        "(B) Rs. 2,50,000",
+        "(C) Rs. 7,00,000",
+        "(D) Rs. 1,50,000"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 55,
+      "q": "What is the amount of Ex-gratia to be given to person in simple injuries in case of accident at Manned level crossing?",
+      "options": [
+        "(A) Rs. 50,000",
+        "(B) Rs. 2,50,000",
+        "(C) Rs. 5,00,000",
+        "(D) Rs. 1,50,000"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 56,
+      "q": "For inward traffic, demurrage should be raised?",
+      "options": [
+        "(A) Within 10 days of delivery",
+        "(B) Within 10th day of following month",
+        "(C) Before delivery",
+        "(D) None of these"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 57,
+      "q": "eT-RR is not applicable to which of the following commodity?",
+      "options": [
+        "(A) Iron Ore",
+        "(B) Container",
+        "(C) Food Grain",
+        "(D) None of these"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 58,
+      "q": "Development Surcharge is levied on",
+      "options": [
+        "(A) Normal Tariff Rate",
+        "(B) Base Freight Rate",
+        "(C) Class Rate",
+        "(D) Normal Freight Rate"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 59,
+      "q": "Provision of Foot Over Bridge (FOB) is included in Minimum Essential Amenities for categories of stations on broad gauge as per policy guideline in vogue.",
+      "options": [
+        "(A) NSG 1",
+        "(B) NSG 2",
+        "(C) NSG 3",
+        "(D) All categories of stations"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 60,
+      "q": "What is the full form of ATAS?",
+      "options": [
+        "(A) Alternate Train Access System",
+        "(B) Alternate Train Accommodation Software",
+        "(C) Alternate Train Accommodation Scheme",
+        "(D) Additional Train Accommodation Scheme"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 61,
+      "q": "In case of Appeal received in CPGRAMS, it should be forwarded to office of ______ for approval.",
+      "options": [
+        "(A) DRM",
+        "(B) AGM",
+        "(C) ADRM",
+        "(D) CPRO"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 62,
+      "q": "India's first Antyodaya Express has been launched by the Minister of Railways. The express will run between which stations?",
+      "options": [
+        "(A) Ernakulam and Howrah",
+        "(B) Sriganganagar and Tiruchirapalli",
+        "(C) New Delhi and Kanyakumari",
+        "(D) Nizamuddin and Palakkad"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 63,
+      "q": "AUTOMATIC UPGRADATION OF PASSENGERS scheme is applicable only for Confirmed passengers of ______.",
+      "options": [
+        "(A) General only",
+        "(B) Both General &amp; Tatkal Quota",
+        "(C) Tatkal Quota only",
+        "(D) Emergency Quota"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 64,
+      "q": "Under any circumstances, live stock shall be removed from the Railway premises within ____ hours from the time of their arrival at destination, failing which they may be disposed off in accordance with the provisions of Sec 84 of RA'l989.",
+      "options": [
+        "(A) 12",
+        "(B) 24",
+        "(C) 36",
+        "(D) 48"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 65,
+      "q": "Un-booked luggage in excess of the free allowance will be charged at:",
+      "options": [
+        "(A) 6 times the scale \"L\" subject to a minimum of Rs.50/-",
+        "(B) Scale \"L\" rate",
+        "(C) Scale \"R\" rate",
+        "(D) Scale \"R\" rate and moved to Brake-van"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 66,
+      "q": "Duplicate 'Tatkal Ticket' can be issued in exceptional cases on payment of:",
+      "options": [
+        "(A) Full fare including 'Tatkal Charges'",
+        "(B) Full fare excluding 'Tatkal Charges'",
+        "(C) 25% of fare including 'Tatkal Charges'",
+        "(D) 25% of fare excluding 'Tatkal Charges'"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 67,
+      "q": "Not more than __ wagons can be loaded with more than two commodities under Freight Forwarders incentive scheme?",
+      "options": [
+        "(A) 10",
+        "(B) 20",
+        "(C) 15",
+        "(D) None of the given options"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 68,
+      "q": "What is the minimum period for which an employee must work under a supervisor/controlling officer for an APAR to be generated?",
+      "options": [
+        "(A) 45 days",
+        "(B) 60 days",
+        "(C) 90 days",
+        "(D) 180 days"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 69,
+      "q": "Which is the largest planet in our solar system?",
+      "options": [
+        "(A) Earth",
+        "(B) Jupiter",
+        "(C) Saturn",
+        "(D) Neptune"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 70,
+      "q": "What is the colour of an Excess Fare Ticket?",
+      "options": [
+        "(A) Blue",
+        "(B) Pink",
+        "(C) White",
+        "(D) Green"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 71,
+      "q": "A passenger without a platform ticket on platform is charged under:",
+      "options": [
+        "(A) Section 145",
+        "(B) Section 147",
+        "(C) Section 142",
+        "(D) Section 150"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 72,
+      "q": "Concession for cancer patients in 3A is:",
+      "options": [
+        "(A) 50%",
+        "(B) 75%",
+        "(C) 100%",
+        "(D) 90%"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 73,
+      "q": "Who is the Chairman of Parliamentary Committee on Railways?",
+      "options": [
+        "(A) President",
+        "(B) Prime Minister",
+        "(C) Speaker of Lok Sabha",
+        "(D) None of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 74,
+      "q": "Freedom fighters get concession in:",
+      "options": [
+        "(A) SL only",
+        "(B) SL,1A,2A,3A,CC",
+        "(C) SL and CC only",
+        "(D) All except 1A"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 75,
+      "q": "The concession for an escort with a blind passenger is:",
+      "options": [
+        "(A) 25%",
+        "(B) 50%",
+        "(C) 75%",
+        "(D) 100%"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 76,
+      "q": "YTSK full form is:",
+      "options": [
+        "(A) Youth Ticketing Service Kiosk",
+        "(B) Yatri Ticket Suvidha Kendra",
+        "(C) Yard Ticket Selling Kiosk",
+        "(D) Yearly Travel Scheme Kendra"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 77,
+      "q": "Tatkal ticket booking starts at:",
+      "options": [
+        "(A) 8:00 AM for AC, 10:00 AM for Non-AC",
+        "(B) 10:00 AM for AC, 11:00 AM for Non-AC",
+        "(C) 8:00 AM for all classes",
+        "(D) 10:00 AM for all classes"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 78,
+      "q": "The \"Chart Preparation\" for a morning train generally happens:",
+      "options": [
+        "(A) Previous night",
+        "(B) 1 hour before departure",
+        "(C) 4 hours before departure",
+        "(D) 30 minutes before departure"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 79,
+      "q": "Which is the primary online platform for lodging passenger grievances in Indian Railways?",
+      "options": [
+        "(A) IRCTC Portal",
+        "(B) Rail Madad",
+        "(C) UTS App",
+        "(D) Rail Drishti"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 80,
+      "q": "As per Catering Policy 2017, IRCTC is responsible for:",
+      "options": [
+        "(A) Cooking food only",
+        "(B) Serving food only",
+        "(C) Catering services end-to-end",
+        "(D) Ticketing and catering both"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 81,
+      "q": "Railways Static catering units include all except:",
+      "options": [
+        "(A) Refreshment Rooms",
+        "(B) Jan Aahar outlets",
+        "(C) Food plazas",
+        "(D) Pantry cars"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 82,
+      "q": "Amrit Bharat Station Scheme (ABSS) was launched in:",
+      "options": [
+        "(A) 2021",
+        "(B) 2022",
+        "(C) 2023",
+        "(D) 2020"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 83,
+      "q": "Which of the following is NOT a core component of Amrit Station development?",
+      "options": [
+        "(A) Roof plazas",
+        "(B) Multimodal connectivity",
+        "(C) Platform length increase",
+        "(D) Building improvement"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 84,
+      "q": "GRP works under which authority?",
+      "options": [
+        "(A) Railway Board",
+        "(B) Central Government",
+        "(C) State Government",
+        "(D) IRCTC"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 85,
+      "q": "Excluded commodities under STS are",
+      "options": [
+        "(A) All commodities with classification below Class-100.",
+        "(B) Iron ore (all types)",
+        "(C) Military traffic, POL and RMC",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 86,
+      "q": "Public complaints related to watering in trains are addressed by:",
+      "options": [
+        "(A) Vigilance Directorate",
+        "(B) Commercial Department",
+        "(C) Mechanical Department",
+        "(D) RPF"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 87,
+      "q": "Period of contract for leasing SLRs is",
+      "options": [
+        "(A) 2 Years",
+        "(B) 3 Years",
+        "(C) 4 Years",
+        "(D) 5 Years"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 88,
+      "q": "Public grievances can also be registered via:",
+      "options": [
+        "(A) Twitter handles of Railways",
+        "(B) Written complaint to Station Manager",
+        "(C) Helpline number 139",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 89,
+      "q": "DRUCC meetings are headed by the:",
+      "options": [
+        "(A) Chief Commercial Manager",
+        "(B) Divisional Railway Manager",
+        "(C) Senior. DCM",
+        "(D) Chief Engineer"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 90,
+      "q": "STBA can be engaged for issue of UTS tickets at_ stations.",
+      "options": [
+        "(A) NSG1, NSG2 &amp; NSG3",
+        "(B) NSG3, NSG4 &amp; NSG5",
+        "(C) NSG4, NSG5 &amp; NSG6",
+        "(D) NSG3, NSG5 &amp; NSG6"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 91,
+      "q": "JTBS Commission on unreserved ticket is Rs._ per passenger.",
+      "options": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 92,
+      "q": "Joint parcel product is introduced in collaboration with _department and railways.",
+      "options": [
+        "(A) Postal",
+        "(B) Tourism",
+        "(C) HRD",
+        "(D) Cultural"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 93,
+      "q": "Which Article of the Constitution underpins the RTI as a fundamental right?",
+      "options": [
+        "(A) Article 19(1)(a)",
+        "(B) Article 21",
+        "(C) Article 14",
+        "(D) Article 32"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 94,
+      "q": "Time limit for information under RTI act concerning \"life or liberty\" of a person:",
+      "options": [
+        "(A) 48 hours",
+        "(B) 72 hours",
+        "(C) 7 days",
+        "(D) 24 hours"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 95,
+      "q": "The \"Guard's Foil\" of the Parcel Way Bill is used for:",
+      "options": [
+        "(A) Delivery authorization",
+        "(B) Train tally verification",
+        "(C) Freight assessment",
+        "(D) Internal accounts"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 96,
+      "q": "The maximum number of days Railways may hold \"Undelivered Parcels\" before auctioning is:",
+      "options": [
+        "(A) 15 days",
+        "(B) 30 days",
+        "(C) 60 days",
+        "(D) 90 days"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 97,
+      "q": "PCET stands for",
+      "options": [
+        "(A) Penal Commodity Expenditure Tariff",
+        "(B) Parcel Cargo Eminent Train",
+        "(C) Parcel Cargo Express Train",
+        "(D) None of the above."
+      ],
+      "answer": 2
+    },
+    {
+      "n": 98,
+      "q": "What do you mean by Lean Season Period?",
+      "options": [
+        "(A) 15th Aug to 15th Sept",
+        "(B) 1 Aug to 31st Aug",
+        "(C) 1 July to 30th Sept",
+        "(D) 1 Jan to 30th June"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 99,
+      "q": "Under which circumstances is the facility of cancellation of a ticket authorized/endorsed to a STBA (Station Ticket Booking Agent)?",
+      "options": [
+        "(A) When the STBA reports a cash shortage.",
+        "(B) Only when authorized/endorsed by the concerned Station Master/ASM beforehand.",
+        "(C) Automatically, after 72 hours of issue.",
+        "(D) Never, as this facility is reserved only for railway staff."
+      ],
+      "answer": 1
+    },
+    {
+      "n": 100,
+      "q": "The highest railway station in India is:",
+      "options": [
+        "(A) Ghum",
+        "(B) Shimla",
+        "(C) Srinagar",
+        "(D) Nathu La"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 101,
+      "q": "When was the Official Language Act passed?",
+      "options": [
+        "(A) 1955",
+        "(B) 1963",
+        "(C) 1947",
+        "(D) 1976"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 102,
+      "q": "The Department of Official Language (Rajbhasha Vibhag) comes under which Ministry?",
+      "options": [
+        "(A) Ministry of Home Affairs",
+        "(B) Ministry of Human Resource Development",
+        "(C) Ministry of Communications",
+        "(D) Ministry of External Affairs"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 103,
+      "q": "Which states/regions fall under Region 'A'?",
+      "options": [
+        "(A) Non-Hindi speaking states",
+        "(B) Hindi-speaking states",
+        "(C) Southern states",
+        "(D) North-Eastern states"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 104,
+      "q": "On which date was Hindi declared as the Official Language?",
+      "options": [
+        "(A) 14 September 1950",
+        "(B) 26 January 1950",
+        "(C) 14 September 1949",
+        "(D) 15 August 1947"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 105,
+      "q": "Hindi Training provided to government employees is divided into how many categories?",
+      "options": [
+        "(A) One",
+        "(B) Two",
+        "(C) Three",
+        "(D) Four"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 106,
+      "q": "Which Article allows the continued use of English for official purposes beyond 15 years from the commencement of the Constitution?",
+      "options": [
+        "(A) Article 343",
+        "(B) Article 344",
+        "(C) Article 348",
+        "(D) Article 351"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 107,
+      "q": "Which of the following is NOT a Hindi teaching scheme for government employees?",
+      "options": [
+        "(A) Prabodh",
+        "(B) Praveen",
+        "(C) Pragya",
+        "(D) Prakriti"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 108,
+      "q": "The development of Rajbhasha Hindi is to be carried out in which script?",
+      "options": [
+        "(A) Roman",
+        "(B) Devanagari",
+        "(C) Gurmukhi",
+        "(D) Arabic"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 109,
+      "q": "Who was the chairman of the first Official Language Commission?",
+      "options": [
+        "(A) B. G. Kher",
+        "(B) Lal Bahadur Shastri",
+        "(C) G. B. Pant",
+        "(D) S. K. Dixit"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 110,
+      "q": "Who is authorized to review the progress of Hindi in government offices every year?",
+      "options": [
+        "(A) President of India",
+        "(B) Home Minister",
+        "(C) Parliamentary Committee on Official Language",
+        "(D) Prime Minister"
+      ],
+      "answer": 2
+    }
+  ]
+};
+</script>
+<!-- PAPER DATA END -->
+
+<script>
+const $ = id => document.getElementById(id);
+const Q = PAPER.questions;
+let picks, cur, end, tick;
+const name = PAPER.title + " " + PAPER.year;
+$("title").textContent = document.title = name;
+
+const head = q => (q.passage ? `<div class="text muted">${q.passage}</div>` : "") +
+  `<div class="text"><b>${q.n}.</b> ${q.q}</div>`;
+
+function show(i) {
+  cur = i;
+  const q = Q[i];
+  $("question").innerHTML = head(q) + q.options.map((o, k) =>
+    `<button class="opt${picks[i] === k ? " sel" : ""}" data-k="${k}">${o}</button>`).join("");
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === Q.length - 1;
+  [...$("palette").children].forEach((b, k) =>
+    b.className = k === i ? "cur" : picks[k] !== null ? "done" : "");
+}
+
+function clock() {
+  const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  $("bar").textContent = "Time left " + (h ? h + ":" : "") +
+    String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("bar").classList.toggle("low", s <= 60);
+  if (!s) finish();
+}
+
+function start() {
+  clearInterval(tick);
+  picks = Q.map(() => null);
+  end = Date.now() + Q.length * PAPER.secondsPerQuestion * 1000;
+  $("quiz").hidden = false;
+  $("result").hidden = true;
+  $("palette").innerHTML = Q.map((q, i) => `<button data-i="${i}">${q.n}</button>`).join("");
+  show(0);
+  tick = setInterval(clock, 500);
+  clock();
+  scrollTo(0, 0);
+}
+
+function finish() {
+  clearInterval(tick);
+  let right = 0, wrong = 0, skipped = 0, unscored = 0;
+  const cards = Q.map((q, i) => {
+    const p = picks[i];
+    let cls = "", status, cat;
+    if (q.answer === null) { unscored++; status = "Unscored"; cat = "unscored"; }
+    else if (p === null) { skipped++; status = "Unanswered"; cat = "unanswered"; }
+    else if (p === q.answer) { right++; cls = "ok"; status = "Right"; cat = "right"; }
+    else { wrong++; cls = "no"; status = "Wrong"; cat = "wrong"; }
+    return `<section class="card rev ${cls}" data-cat="${cat}">${head(q)}<b>${status}</b>
+      <div>Your answer: ${p === null ? "None" : q.options[p]}</div>
+      ${q.answer === null ? "" : `<div>Correct answer: ${q.options[q.answer]}</div>`}</section>`;
+  }).join("");
+  const counts = { all: Q.length, right, wrong, unanswered: skipped, unscored };
+  const labels = [["all", "All"], ["right", "Right"], ["wrong", "Wrong"], ["unanswered", "Unanswered"], ["unscored", "Unscored"]];
+  const filters = labels.map(([k, l]) =>
+    `<button class="btn filt${k === "all" ? " primary" : ""}" data-f="${k}">${l} (${counts[k]})</button>`).join("");
+  const score = +(right * PAPER.marks - wrong * PAPER.negative).toFixed(2);
+  const max = +((Q.length - unscored) * PAPER.marks).toFixed(2);
+  $("result").innerHTML = `<section class="card"><h2>Score: ${score} / ${max}</h2>
+    <div>Right ${right}, wrong ${wrong}, unanswered ${skipped}, unscored ${unscored}</div>
+    <div class="filters">${filters}</div>
+    <button class="btn primary submit" id="retake">Retake</button></section><div id="rlist">${cards}</div>`;
+  $("result").querySelectorAll(".filt").forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    $("result").querySelectorAll(".filt").forEach(x => x.classList.toggle("primary", x === b));
+    $("result").querySelectorAll("#rlist .rev").forEach(c => c.hidden = !(f === "all" || c.dataset.cat === f));
+  });
+  $("retake").onclick = start;
+  $("quiz").hidden = true;
+  $("result").hidden = false;
+  scrollTo(0, 0);
+}
+
+$("question").onclick = e => {
+  const b = e.target.closest(".opt");
+  if (b) { picks[cur] = +b.dataset.k; show(cur); }
+};
+$("palette").onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => show(cur + 1);
+$("submit").onclick = finish;
+start();
+</script>
+</body>
+</html>

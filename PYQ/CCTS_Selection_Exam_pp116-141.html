@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f0fdfa;color:#134e4a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:auto}
+header,.card{border-radius:16px;padding:20px;margin-bottom:16px}
+header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff}
+h1{margin:0;font-size:1.35rem}
+h2{color:#0f766e;margin:0 0 8px}
+.card{background:#fff;border:1px solid #ccfbf1;box-shadow:0 4px 16px rgba(15,118,110,.08);overflow-x:auto}
+#bar{position:sticky;top:0;z-index:2;background:#0f766e;color:#fff;border-radius:10px;padding:10px 16px;margin-bottom:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#bar.low{background:#dc2626}
+.text{white-space:pre-line;margin-bottom:14px}
+.card img{max-width:100%}
+table{border-collapse:collapse}td,th{border:1px solid #ccfbf1;padding:4px 10px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer}
+button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:10px}
+.opt:hover{border-color:#14b8a6}
+.opt.sel{background:#ccfbf1;border-color:#0d9488}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.btn{padding:11px 20px;background:#e2e8f0}
+.primary{background:#0d9488;color:#fff}
+.primary:hover:enabled{background:#0f766e}
+.submit{background:#059669;color:#fff;margin-top:18px}
+#palette{display:grid;grid-template-columns:repeat(auto-fill,46px);gap:9px}
+#palette button{aspect-ratio:1;background:#e2e8f0;border:2px solid transparent;padding:0}
+#palette .done{background:#ccfbf1;border-color:#0d9488}
+#palette .cur{background:#0d9488;border-color:#0d9488;color:#fff}
+@media(max-width:600px){#palette{grid-template-columns:repeat(7,1fr);gap:7px}}
+.rev{border-left:5px solid #94a3b8}
+.rev.ok{border-color:#059669;background:#ecfdf5}
+.rev.no{border-color:#dc2626;background:#fef2f2}
+.muted{color:#64748b}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filt{padding:8px 14px;background:#e2e8f0}
+.filt.primary{background:#0d9488;color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1></header>
+<div id="quiz">
+  <div id="bar"></div>
+  <section class="card">
+    <div id="question"></div>
+    <div class="nav">
+      <button class="btn" id="prev">Previous</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </section>
+  <section class="card">
+    <div id="palette"></div>
+    <button class="btn submit" id="submit">Submit</button>
+  </section>
+</div>
+<div id="result" hidden></div>
+</main>
+
+<!-- PAPER DATA START (the only part that changes) -->
+<script>
+const PAPER = {
+  "title": "CCTS Selection Exam (Pages 116-141)",
+  "year": "Undated",
+  "secondsPerQuestion": 32.72727272727273,
+  "marks": 1,
+  "negative": 0,
+  "questions": [
+    {
+      "n": 1,
+      "q": "Which of the following is a type of premium train introduced for faster travel?",
+      "options": [
+        "(A) MEMU",
+        "(B) Passenger Train",
+        "(C) Rajdhani Express",
+        "(D) DEMU"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 2,
+      "q": "What is the main difference between Mail/Express and Superfast trains?",
+      "options": [
+        "(A) Route",
+        "(B) Number of Halts",
+        "(C) Coach Type",
+        "(D) Average Speed"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 3,
+      "q": "\"Vande Bharat Express” falls under which category of trains?",
+      "options": [
+        "(A) Ordinary",
+        "(B) Semi High-Speed",
+        "(C) Freight",
+        "(D) Suburban"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 4,
+      "q": "Which of the following trains primarily operate for local suburban transport?",
+      "options": [
+        "(A) Rajdhani",
+        "(B) Shatabdi",
+        "(C) EMU",
+        "(D) Garib Rath"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 5,
+      "q": "Parcel Express trains are mainly meant for:",
+      "options": [
+        "(A) Passenger movement",
+        "(B) Tourist movement",
+        "(C) Luggage of passengers",
+        "(D) Goods transportation"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 6,
+      "q": "What is the main objective of JTBS (Jan Sadharan Ticket Booking Sevak) scheme?",
+      "options": [
+        "(A) Promote luxury tourism",
+        "(B) Book Tatkal tickets",
+        "(C) Provide unreserved ticketing facility outside station premises",
+        "(D) Handle catering services"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 7,
+      "q": "What is the purpose of YTSK (Yatri Ticket Suvidha KendrA.?",
+      "options": [
+        "(A) Providing online freight booking",
+        "(B) Managing parcel traffic",
+        "(C) Conducting catering services",
+        "(D) Allowing authorised agents to issue tickets through PRS system"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 8,
+      "q": "Which of the following is a violation leading to blacklisting of an agent?",
+      "options": [
+        "(A) Booking tickets with fake IDs",
+        "(B) Booking tickets during working hours",
+        "(C) Displaying authorised board",
+        "(D) Submitting daily transaction report"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 9,
+      "q": "What is the main objective of the Bharat Gaurav Train Scheme introduced by Indian",
+      "options": [
+        "(A) To carry freight and goods",
+        "(B) To promote cultural tourism",
+        "(C) To provide suburban passenger services",
+        "(D) To replace Rajdhani trains"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 10,
+      "q": "Under the “VIKALP Scheme,” if a passenger opts for the scheme and gets confirmed",
+      "options": [
+        "(A) The passenger has to pay extra fare",
+        "(B) No extra fare is charged; the same fare applies",
+        "(C) Half of the fare is refunded",
+        "(D) A penalty is imposed for change"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 11,
+      "q": "When must a commercial staff member make a Private Cash Declaration?",
+      "options": [
+        "(A) At the beginning of each duty or cash handling shift",
+        "(B) At the end of the month only",
+        "(C) Only when transferring to ather station",
+        "(D) When ticket checking is over"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 12,
+      "q": "What does UTS stand for in Indian Railways ticketing?",
+      "options": [
+        "(A) Urban Train System",
+        "(B) Unified Ticketing Software",
+        "(C) Unreserved Ticketing System",
+        "(D) Unlinked Travel Service"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 13,
+      "q": "What is one of the main advantages of a Circular Journey Ticket?",
+      "options": [
+        "(A) Telescopic rates, which are considerably lower than regular point to point",
+        "(B) It allows unlimited travel for one year",
+        "(C) It can be transferred to ather person",
+        "(D) It includes free meals during the journey"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 14,
+      "q": "What is GEM (Government e-Marketplace) used for in Indian Railways?",
+      "options": [
+        "(A) Booking passenger tickets",
+        "(B) Freight rate calculation",
+        "(C) Train scheduling",
+        "(D) Online procurement of goods and services"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 15,
+      "q": "Senior citizens get what discount on unreserved tickets?",
+      "options": [
+        "(A) 0 %",
+        "(B) 25 %",
+        "(C) 40%",
+        "(D) 50%"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 16,
+      "q": "Who is the current Union Minister of Railways in India?",
+      "options": [
+        "(A) Piyush Goyal",
+        "(B) Ashwini Vaishnaw",
+        "(C) Suresh Prabhu",
+        "(D) Narendra Modi"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 17,
+      "q": "What is the main purpose of the Private Cash Declaration in Indian Railways?",
+      "options": [
+        "(A) To declare station imprest cash",
+        "(B) To deposit railway earnings into a bank",
+        "(C) To record passengers’ luggage value",
+        "(D) To declare personal cash carried by staff on duty to prevent mixing with railway"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 18,
+      "q": "Cement traffic comes under which Priority",
+      "options": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 19,
+      "q": "What is the current Demurrage charges for 8-wheeler BG wagon?",
+      "options": [
+        "(A) Rs. 150",
+        "(B) Rs. 100",
+        "(C) Rs. 250",
+        "(D) Rs. 200"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 20,
+      "q": "Which document is issued at the time of booking of goods traffic?",
+      "options": [
+        "(A) Parcel Way Bill",
+        "(B) Railway Receipt (RR)",
+        "(C) Invoice",
+        "(D) Lorry Receipt"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 21,
+      "q": "Which of the following commodities is prohibited from booking as parcels?",
+      "options": [
+        "(A) Books",
+        "(B) Medicines",
+        "(C) Explosives",
+        "(D) Clothes"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 22,
+      "q": "Which type of goods are booked under “Perishable Traffic”?",
+      "options": [
+        "(A) Cement and coal",
+        "(B) Fruits, vegetables, fish, milk, etc.",
+        "(C) Iron and steel",
+        "(D) Machinery parts"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 23,
+      "q": "What is “EOL” in the context of railway goods transportation?",
+      "options": [
+        "(A) End of Load",
+        "(B) Engine on Lease",
+        "(C) Engine On Load",
+        "(D) End of Line"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 24,
+      "q": "What does “PFT” stand for in freight operations?",
+      "options": [
+        "(A) Private Freight Train",
+        "(B) Private Freight Track",
+        "(C) Private Freight Truck",
+        "(D) Private Freight Terminal"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 25,
+      "q": "What is the minimum chargeable weight for booking of a parcel package by rail?",
+      "options": [
+        "(A) 10 kg",
+        "(B) 20 kg",
+        "(C) 25 kg",
+        "(D) 30 kg"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 26,
+      "q": "What is the primary objective of setting up GCTs?",
+      "options": [
+        "(A) To reduce staff strength",
+        "(B) To enhance freight handling and promote multimodal logistics",
+        "(C) To convert all goods sheds into passenger stations",
+        "(D) To stop leasing operations"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 27,
+      "q": "What is the full form of PRS used in Indian Railways?",
+      "options": [
+        "(A) Passenger Reservation System",
+        "(B) Parcel Receipt System",
+        "(C) Platform Reservation Service",
+        "(D) Passenger Refund System"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 28,
+      "q": "Which mobile application is used for booking unreserved tickets online by passengers?",
+      "options": [
+        "(A) Rail Madad",
+        "(B) UTS on Mobile",
+        "(C) IRCTC Rail Connect",
+        "(D) Rail Saarthi"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 29,
+      "q": "“Rail Madad” application is primarily used for—",
+      "options": [
+        "(A) Parcel tracking",
+        "(B) Freight booking",
+        "(C) Passenger grievance redressal",
+        "(D) E-Office work"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 30,
+      "q": "Which application is used by TTEs for onboard ticket checking and issuing excess fare",
+      "options": [
+        "(A) CMS",
+        "(B) FOIS",
+        "(C) COA",
+        "(D) HHT (Hand Held Terminal)"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 31,
+      "q": "FOIS (Freight Operations Information System) is mainly related to—",
+      "options": [
+        "(A) Coaching operations",
+        "(B) Freight operations",
+        "(C) Ticketing system",
+        "(D) Parcel management"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 32,
+      "q": "Which application is used for monitoring punctuality of trains and control operations?",
+      "options": [
+        "(A) COA",
+        "(B) PMS",
+        "(C) FOIS",
+        "(D) UTS"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 33,
+      "q": "What is the full form of CMS used by Indian Railways?",
+      "options": [
+        "(A) Cargo Monitoring System",
+        "(B) Commercial Management System",
+        "(C) Coach Maintenance Software",
+        "(D) Crew Management System"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 34,
+      "q": "Which application provides real-time train running information to passengers?",
+      "options": [
+        "(A) NTES",
+        "(B) FOIS",
+        "(C) CMS",
+        "(D) PRS"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 35,
+      "q": "Rail Saarthi app integrates multiple passenger services including ticketing, complaint,",
+      "options": [
+        "(A) CRIS",
+        "(B) IRCTC",
+        "(C) RDSO",
+        "(D) Railway Board"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 36,
+      "q": "The Indian Railways Act, 1989 came into force from which date?",
+      "options": [
+        "(A) 1 July 1989",
+        "(B) 1 August 1989",
+        "(C) 1 October 1989",
+        "(D) 1 vember 1989"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 37,
+      "q": "Which is the first metro railway in India?",
+      "options": [
+        "(A) Chennai Metro",
+        "(B) Kolkata Metro",
+        "(C) Mumbai Metro",
+        "(D) Delhi Metro"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 38,
+      "q": "“Railway servant” means—",
+      "options": [
+        "(A) Any person employed by the Railway Administration",
+        "(B) Only gazetted officers",
+        "(C) Only permanent employees",
+        "(D) Only employees of Railway Board"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 39,
+      "q": "Under which section of Indian Railways Act, 1989 is punishment for travelling without",
+      "options": [
+        "(A) Section 137",
+        "(B) Section 138",
+        "(C) Section 142",
+        "(D) Section 144"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 40,
+      "q": "Under which Section of Indian Railways Act, 1989 is “Railway property” defined?",
+      "options": [
+        "(A) Section 2(31)",
+        "(B) Section 3(4)",
+        "(C) Section 4(2)",
+        "(D) Section 5(1)"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 41,
+      "q": "What is the full form of NGT?",
+      "options": [
+        "(A) National General Tribunal",
+        "(B) National Green Tribunal",
+        "(C) Natural Green Trust",
+        "(D) National Government Tribunal"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 42,
+      "q": "In which year was the National Green Tribunal (NGT) established?",
+      "options": [
+        "(A) 2006",
+        "(B) 2008",
+        "(C) 2010",
+        "(D) 2012"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 43,
+      "q": "How many zonal benches of NGT are currently functional across India?",
+      "options": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 44,
+      "q": "In which year was the Amrit Bharat Station Scheme launched by Indian Railways?",
+      "options": [
+        "(A) 2018",
+        "(B) 2021",
+        "(C) 2022",
+        "(D) 2023"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 45,
+      "q": "Which of the following stations under Nagpur Division of South East Central Railway",
+      "options": [
+        "(A) Nainpur",
+        "(B) Mandla Fort",
+        "(C) Gwarighat",
+        "(D) Seoni"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 46,
+      "q": "What is the station code of Urkura Railway Station of SECR?",
+      "options": [
+        "(A) URK",
+        "(B) UKR",
+        "(C) URC",
+        "(D) URT"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 47,
+      "q": "SECR is known for handling a major portion of which type of traffic?",
+      "options": [
+        "(A) Passenger Traffic",
+        "(B) Coal and Mineral Freight Traffic",
+        "(C) Container Traffic",
+        "(D) Port-related Traffic"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 48,
+      "q": "Which of the following SECR stations has been identified for development under the",
+      "options": [
+        "(A) Raigarh",
+        "(B) Rajnandgaon",
+        "(C) Itwari",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 49,
+      "q": "The officer in-charge of train punctuality at division level is:",
+      "options": [
+        "(A) Sr. DOM",
+        "(B) Sr. DCM",
+        "(C) Sr. DSTE",
+        "(D) Sr. DFM"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 50,
+      "q": "The top-most commercial officer at the Zonal Headquarters is kwn as:",
+      "options": [
+        "(A) COM",
+        "(B) CFTM",
+        "(C) PCCM",
+        "(D) PCME"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 51,
+      "q": "In which year did the Right to Information (RTI) Act come into force in India?",
+      "options": [
+        "(A) 2002",
+        "(B) 2004",
+        "(C) 2005",
+        "(D) 2006"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 52,
+      "q": "What is the maximum time limit for providing information under the RTI Act?",
+      "options": [
+        "(A) 15 days",
+        "(B) 30 days",
+        "(C) 45 days",
+        "(D) 60 days"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 53,
+      "q": "Who is responsible for receiving RTI applications in a government office?",
+      "options": [
+        "(A) Public Information Officer (PIO)",
+        "(B) Chief Vigilance Officer",
+        "(C) Administrative Officer",
+        "(D) Public Relations Officer"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 54,
+      "q": "To which body can an appeal be made if an applicant is not satisfied with the RTI reply",
+      "options": [
+        "(A) Central Vigilance Commission",
+        "(B) Central Information Commission",
+        "(C) Comptroller and Auditor General",
+        "(D) Lokpal"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 55,
+      "q": "What is the full form of CPGRAMS?",
+      "options": [
+        "(A) Centralised Public Governance Reporting and Management System",
+        "(B) Central Public Grievance Registration and Management System",
+        "(C) Citizen Public Grievance Redressal and Monitoring Scheme",
+        "(D) Central Public Grievance Redressal and Monitoring System"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 56,
+      "q": "Which department operates CPGRAMS?",
+      "options": [
+        "(A) Department of Administrative Reforms and Public Grievances (DARPG)",
+        "(B) Department of Personnel and Training (DoPT)",
+        "(C) Ministry of Railways",
+        "(D) Ministry of Home Affairs"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 57,
+      "q": "What is the full form of PRIMES in Indian Railways?",
+      "options": [
+        "(A) Project Information and Management Evaluation System",
+        "(B) Procurement and Inventory Management E-System",
+        "(C) Project Related Information Management &amp; Engineering System",
+        "(D) Passenger Reservation Information Management Enhanced System"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 58,
+      "q": "What is one of the major advantages of using IREPS in Indian Railways?",
+      "options": [
+        "(A) Automatic train scheduling",
+        "(B) Faster ticketing system",
+        "(C) Improved catering quality",
+        "(D) Reduction in manual tendering and increased transparency"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 59,
+      "q": "What is the headquarters of South East Central Railway (SECR)?",
+      "options": [
+        "(A) Raipur",
+        "(B) Nagpur",
+        "(C) Bilaspur",
+        "(D) Durg"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 60,
+      "q": "In which year was the first passenger train in India started?",
+      "options": [
+        "(A) 1845",
+        "(B) 1853",
+        "(C) 1861",
+        "(D) 1870"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 61,
+      "q": "The Konkan Railway runs along which coast of India?",
+      "options": [
+        "(A) East Coast",
+        "(B) West Coast",
+        "(C) South Coast",
+        "(D) North Coast"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 62,
+      "q": "Where is the Railway Staff College (w NAIR) located?",
+      "options": [
+        "(A) Allahabad",
+        "(B) Pune",
+        "(C) Vadodara",
+        "(D) Secunderabad"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 63,
+      "q": "Where is the Integral Coach Factory (ICF) located?",
+      "options": [
+        "(A) Mumbai",
+        "(B) Perambur, Chennai",
+        "(C) Kapurthala",
+        "(D) Raebareli"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 64,
+      "q": "Who is considered the Father of Indian Railways?",
+      "options": [
+        "(A) Lord Dalhousie",
+        "(B) Mahatma Gandhi",
+        "(C) Rabindranath Tagore",
+        "(D) Sardar Patel"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 65,
+      "q": "What is the main purpose of the Merry-Go-Round (MGR) System in Indian",
+      "options": [
+        "(A) Passenger movement between stations",
+        "(B) Continuous movement of coal rakes between loading and unloading points",
+        "(C) Container transport between ports",
+        "(D) Parcel delivery in short distance"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 66,
+      "q": "In Roll-on Roll-off (RO-RO) system, what is transported on railway wagons?",
+      "options": [
+        "(A) Trucks and lorries",
+        "(B) Containers",
+        "(C) Passengers",
+        "(D) Coal"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 67,
+      "q": "Which railway was the first to introduce the RO-RO service in India?",
+      "options": [
+        "(A) South Eastern Railway",
+        "(B) Konkan Railway",
+        "(C) Northern Railway",
+        "(D) Central Railway"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 68,
+      "q": "Which of the following commodities contributes the maximum share in Indian",
+      "options": [
+        "(A) Cement",
+        "(B) Iron ore",
+        "(C) Coal",
+        "(D) Fertilizer"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 69,
+      "q": "The unit used for measuring freight loading performance in Indian Railways is —",
+      "options": [
+        "(A) Passenger-Kilometre",
+        "(B) Total Demmurage hours",
+        "(C) Net Tonne-Kilometre (NTK)",
+        "(D) Wagon-Hour"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 70,
+      "q": "What is the main objective of the ‘Own Your Wagon (OYW)’ Scheme of Indian",
+      "options": [
+        "(A) Encourage passengers to travel in own coach",
+        "(B) Encourage industries to invest in railway wagons for assured supply",
+        "(C) Allow private operators to manage goods sheds",
+        "(D) Reduce wagon turnaround time"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 71,
+      "q": "Garib Rath Express provides which special facility?",
+      "options": [
+        "(A) Fully AC coaches at lower fares",
+        "(B) Free catering",
+        "(C) Double-decker coaches",
+        "(D) Sleeper + Chair Car combination"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 72,
+      "q": "Which train connects State capitals with the National Capital (Delhi)?",
+      "options": [
+        "(A) Shatabdi Express",
+        "(B) Garib Rath Express",
+        "(C) Duronto Express",
+        "(D) Rajdhani Express"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 73,
+      "q": "Which type of train is used to carry parcels and light goods?",
+      "options": [
+        "(A) Passenger train",
+        "(B) Parcel Express train",
+        "(C) Shatabdi Express",
+        "(D) Duronto Express"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 74,
+      "q": "Which of the following is a tourist circuit train?",
+      "options": [
+        "(A) Bharat Gaurav train",
+        "(B) Rajdhani Express",
+        "(C) Humsafar Express",
+        "(D) Antyodaya Express"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 75,
+      "q": "The Chief Parcel Supervisor is primarily responsible for —",
+      "options": [
+        "(A) Booking of passenger tickets",
+        "(B) Handling and accounting of parcels",
+        "(C) Train movement",
+        "(D) Station security"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 76,
+      "q": "The Chief Booking Supervisor (CBS) works under which section?",
+      "options": [
+        "(A) Operating Department",
+        "(B) Electrical Department",
+        "(C) Personnel Department",
+        "(D) Commercial Department"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 77,
+      "q": "The Commercial Clerk mainly performs —",
+      "options": [
+        "(A) Signaling operations",
+        "(B) Train maintenance",
+        "(C) Ticketing and cash handling",
+        "(D) Law enforcement"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 78,
+      "q": "Who is responsible for checking passengers’ tickets in trains?",
+      "options": [
+        "(A) Station Master",
+        "(B) Ticket Collector (TC)",
+        "(C) Pointsman",
+        "(D) Guard"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 79,
+      "q": "What is the station code of Bilaspur Junction, the headquarters of SECR?",
+      "options": [
+        "(A) BSP",
+        "(B) BIL",
+        "(C) BSR",
+        "(D) BPR"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 80,
+      "q": "The station code for Raipur Junction is —",
+      "options": [
+        "(A) RPR",
+        "(B) RPU",
+        "(C) RPD",
+        "(D) R ("
+      ],
+      "answer": 3
+    },
+    {
+      "n": 81,
+      "q": "What is the station code for Gondia Junction?",
+      "options": [
+        "(A) GDI",
+        "(B) GND",
+        "(C) GON",
+        "(D) G ("
+      ],
+      "answer": 3
+    },
+    {
+      "n": 82,
+      "q": "TTE is not allowed to —",
+      "options": [
+        "(A) Check tickets",
+        "(B) Issue fine for ticketless travel",
+        "(C) Operate train signals",
+        "(D) Verify passengers’ identity"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 83,
+      "q": "Who supervises Ticket Collectors (TCs) and TTEs?",
+      "options": [
+        "(A) Chief Commercial Manager",
+        "(B) Chief Ticket Inspector (CTI)",
+        "(C) Station Master",
+        "(D) Guard"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 84,
+      "q": "The penalty for traveling without a valid ticket depends on —",
+      "options": [
+        "(A) Distance travelled",
+        "(B) Train type",
+        "(C) Passenger class",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 85,
+      "q": "What does ATVM stand for?",
+      "options": [
+        "(A) Automatic Ticket Vending Machine",
+        "(B) Automated Train Verification Method",
+        "(C) Advance Ticket Validation Machine",
+        "(D) Automatic Travel Verification Machine"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 86,
+      "q": "Which of the following is the main purpose of ATVM?",
+      "options": [
+        "(A) Check passengers’ tickets",
+        "(B) Issue unreserved tickets quickly",
+        "(C) Book sleeper class tickets",
+        "(D) Reserve parcel space"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 87,
+      "q": "What does STBA stand for?",
+      "options": [
+        "(A) Smart Travel Booking Assistant",
+        "(B) Station Ticket Booking Application",
+        "(C) Special Train Booking Authority",
+        "(D) Station Ticket Booking Agent"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 88,
+      "q": "Which of the following is a benefit of ATVM and STBA?",
+      "options": [
+        "(A) Reduce waiting time at ticket counters",
+        "(B) Increase freight revenue",
+        "(C) Monitor train speed",
+        "(D) Provide catering services"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 89,
+      "q": "Which of the following railway revenue is non-fare?",
+      "options": [
+        "(A) Passenger tickets",
+        "(B) Freight",
+        "(C) Advertising",
+        "(D) Parcel"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 90,
+      "q": "In how many groups the Goods sheds are classified",
+      "options": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 91,
+      "q": "How much train time stoppage is required to book parcel traffic at intermediate station",
+      "options": [
+        "(A) 2 minutes",
+        "(B) 3 minutes",
+        "(C) 5 minutes",
+        "(D) 10 minutes"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 92,
+      "q": "Which feature is unique to Vande Bharat trains?",
+      "options": [
+        "(A) Automatic doors",
+        "(B) On-board Wi-Fi",
+        "(C) Rotating seats",
+        "(D) All of the above"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 93,
+      "q": "The first Vande Bharat Express was launched between —",
+      "options": [
+        "(A) New Delhi – Chennai",
+        "(B) New Delhi – Mumbai",
+        "(C) New Delhi – Katra",
+        "(D) New Delhi – Varanasi"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 94,
+      "q": "Shatabdi trains do not have —",
+      "options": [
+        "(A) Air-conditioned coaches",
+        "(B) Pantry car",
+        "(C) Sleeper class",
+        "(D) Executive class"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 95,
+      "q": "Jan Shatabdi Express is aimed at —",
+      "options": [
+        "(A) Affordable fast travel",
+        "(B) Luxury tourism",
+        "(C) Freight transport",
+        "(D) VIP travel"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 96,
+      "q": "In freight operations, residual material in wagons can cause —",
+      "options": [
+        "(A) Ticket refund",
+        "(B) Faster loading",
+        "(C) Increase revenue",
+        "(D) Derailment"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 97,
+      "q": "TDR can be issued by TTE in case of —",
+      "options": [
+        "(A) Train cancelled",
+        "(B) Passenger ticketless",
+        "(C) Seat change",
+        "(D) Overbooking"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 98,
+      "q": "In which section of Railway Act, 1989 (. 24 of 1989) is the penalty for altering or",
+      "options": [
+        "(A) Section 141",
+        "(B) Section 153",
+        "(C) Section 145",
+        "(D) Section 157"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 99,
+      "q": "What is the Advance Reservation Period (ARP) for booking reserved tickets in",
+      "options": [
+        "(A) 30 days",
+        "(B) 60 days",
+        "(C) 90 days",
+        "(D) 120 days"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 100,
+      "q": "Rounding off of fares in Indian Railways is done to the next multiple of —",
+      "options": [
+        "(A) 2",
+        "(B) 5",
+        "(C) 10",
+        "(D) 15"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 101,
+      "q": "Which Article of the Indian Constitution deals with Official Language?",
+      "options": [
+        "(A) Article 343",
+        "(B) Article 356",
+        "(C) Article 370",
+        "(D) Article 19"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 102,
+      "q": "Rajbhasha Committee in Railways is responsible for —",
+      "options": [
+        "(A) Freight operations",
+        "(B) Hiring staff",
+        "(C) Implementation of Hindi",
+        "(D) Ticket booking"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 103,
+      "q": "Hindi fortnight (Hindi Pakhwada) is observed in —",
+      "options": [
+        "(A) 14th – 28th February",
+        "(B) 1st – 15th January",
+        "(C) 1st – 15th August",
+        "(D) 14th – 28th September"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 104,
+      "q": "Who is the Chairman of the Central Hindi Committee (Central Hindi Samiti)?",
+      "options": [
+        "(A) Union Minister of Railways",
+        "(B) Home Minister",
+        "(C) Defence Minister",
+        "(D) Prime Minister"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 105,
+      "q": "When is “Hindi Day” celebrated every year in India?",
+      "options": [
+        "(A) 1 July",
+        "(B) 10 January",
+        "(C) 14 September",
+        "(D) 26 January"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 106,
+      "q": "How many languages are listed in the 8th Schedule of the Indian Constitution?",
+      "options": [
+        "(A) 18",
+        "(B) 22",
+        "(C) 24",
+        "(D) 26"
+      ],
+      "answer": 1
+    },
+    {
+      "n": 107,
+      "q": "Which of the following is not in the 8th Schedule?",
+      "options": [
+        "(A) Hindi",
+        "(B) Marathi",
+        "(C) Bengali",
+        "(D) English"
+      ],
+      "answer": 3
+    },
+    {
+      "n": 108,
+      "q": "Jammu &amp; Kashmir falls under which region?",
+      "options": [
+        "(A) Region A",
+        "(B) Region B",
+        "(C) Region C",
+        "(D) None of the above"
+      ],
+      "answer": 2
+    },
+    {
+      "n": 109,
+      "q": "Which states are included in Region",
+      "options": [
+        "(A) Haryana, Rajasthan, Madhya Pradesh",
+        "(B) Kerala, Tamil Nadu",
+        "(C) Gujarat, Maharashtra",
+        "(D) Assam, Meghalaya"
+      ],
+      "answer": 0
+    },
+    {
+      "n": 110,
+      "q": "Who was the Chairman of the First Official Language Commission in India?",
+      "options": [
+        "(A) Rajendra Prasad",
+        "(B) B. G. Kher",
+        "(C) K. M. Panikkar",
+        "(D) C. Rajagopalachari"
+      ],
+      "answer": 1
+    }
+  ]
+};
+</script>
+<!-- PAPER DATA END -->
+
+<script>
+const $ = id => document.getElementById(id);
+const Q = PAPER.questions;
+let picks, cur, end, tick;
+const name = PAPER.title + " " + PAPER.year;
+$("title").textContent = document.title = name;
+
+const head = q => (q.passage ? `<div class="text muted">${q.passage}</div>` : "") +
+  `<div class="text"><b>${q.n}.</b> ${q.q}</div>`;
+
+function show(i) {
+  cur = i;
+  const q = Q[i];
+  $("question").innerHTML = head(q) + q.options.map((o, k) =>
+    `<button class="opt${picks[i] === k ? " sel" : ""}" data-k="${k}">${o}</button>`).join("");
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === Q.length - 1;
+  [...$("palette").children].forEach((b, k) =>
+    b.className = k === i ? "cur" : picks[k] !== null ? "done" : "");
+}
+
+function clock() {
+  const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  $("bar").textContent = "Time left " + (h ? h + ":" : "") +
+    String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("bar").classList.toggle("low", s <= 60);
+  if (!s) finish();
+}
+
+function start() {
+  clearInterval(tick);
+  picks = Q.map(() => null);
+  end = Date.now() + Q.length * PAPER.secondsPerQuestion * 1000;
+  $("quiz").hidden = false;
+  $("result").hidden = true;
+  $("palette").innerHTML = Q.map((q, i) => `<button data-i="${i}">${q.n}</button>`).join("");
+  show(0);
+  tick = setInterval(clock, 500);
+  clock();
+  scrollTo(0, 0);
+}
+
+function finish() {
+  clearInterval(tick);
+  let right = 0, wrong = 0, skipped = 0, unscored = 0;
+  const cards = Q.map((q, i) => {
+    const p = picks[i];
+    let cls = "", status, cat;
+    if (q.answer === null) { unscored++; status = "Unscored"; cat = "unscored"; }
+    else if (p === null) { skipped++; status = "Unanswered"; cat = "unanswered"; }
+    else if (p === q.answer) { right++; cls = "ok"; status = "Right"; cat = "right"; }
+    else { wrong++; cls = "no"; status = "Wrong"; cat = "wrong"; }
+    return `<section class="card rev ${cls}" data-cat="${cat}">${head(q)}<b>${status}</b>
+      <div>Your answer: ${p === null ? "None" : q.options[p]}</div>
+      ${q.answer === null ? "" : `<div>Correct answer: ${q.options[q.answer]}</div>`}</section>`;
+  }).join("");
+  const counts = { all: Q.length, right, wrong, unanswered: skipped, unscored };
+  const labels = [["all", "All"], ["right", "Right"], ["wrong", "Wrong"], ["unanswered", "Unanswered"], ["unscored", "Unscored"]];
+  const filters = labels.map(([k, l]) =>
+    `<button class="btn filt${k === "all" ? " primary" : ""}" data-f="${k}">${l} (${counts[k]})</button>`).join("");
+  const score = +(right * PAPER.marks - wrong * PAPER.negative).toFixed(2);
+  const max = +((Q.length - unscored) * PAPER.marks).toFixed(2);
+  $("result").innerHTML = `<section class="card"><h2>Score: ${score} / ${max}</h2>
+    <div>Right ${right}, wrong ${wrong}, unanswered ${skipped}, unscored ${unscored}</div>
+    <div class="filters">${filters}</div>
+    <button class="btn primary submit" id="retake">Retake</button></section><div id="rlist">${cards}</div>`;
+  $("result").querySelectorAll(".filt").forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    $("result").querySelectorAll(".filt").forEach(x => x.classList.toggle("primary", x === b));
+    $("result").querySelectorAll("#rlist .rev").forEach(c => c.hidden = !(f === "all" || c.dataset.cat === f));
+  });
+  $("retake").onclick = start;
+  $("quiz").hidden = true;
+  $("result").hidden = false;
+  scrollTo(0, 0);
+}
+
+$("question").onclick = e => {
+  const b = e.target.closest(".opt");
+  if (b) { picks[cur] = +b.dataset.k; show(cur); }
+};
+$("palette").onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => show(cur + 1);
+$("submit").onclick = finish;
+start();
+</script>
+</body>
+</html>
