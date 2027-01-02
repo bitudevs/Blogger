@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f0fdfa;color:#134e4a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:auto}
+header,.card{border-radius:16px;padding:20px;margin-bottom:16px}
+header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff}
+h1{margin:0;font-size:1.35rem}
+h2{color:#0f766e;margin:0 0 8px}
+.card{background:#fff;border:1px solid #ccfbf1;box-shadow:0 4px 16px rgba(15,118,110,.08);overflow-x:auto}
+#bar{position:sticky;top:0;z-index:2;background:#0f766e;color:#fff;border-radius:10px;padding:10px 16px;margin-bottom:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#bar.low{background:#dc2626}
+.text{white-space:pre-line;margin-bottom:14px}
+.card img{max-width:100%}
+table{border-collapse:collapse}td,th{border:1px solid #ccfbf1;padding:4px 10px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer}
+button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:10px}
+.opt:hover{border-color:#14b8a6}
+.opt.sel{background:#ccfbf1;border-color:#0d9488}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.btn{padding:11px 20px;background:#e2e8f0}
+.primary{background:#0d9488;color:#fff}
+.primary:hover:enabled{background:#0f766e}
+.submit{background:#059669;color:#fff;margin-top:18px}
+#palette{display:grid;grid-template-columns:repeat(auto-fill,46px);gap:9px}
+#palette button{aspect-ratio:1;background:#e2e8f0;border:2px solid transparent;padding:0}
+#palette .done{background:#ccfbf1;border-color:#0d9488}
+#palette .cur{background:#0d9488;border-color:#0d9488;color:#fff}
+@media(max-width:600px){#palette{grid-template-columns:repeat(7,1fr);gap:7px}}
+.rev{border-left:5px solid #94a3b8}
+.rev.ok{border-color:#059669;background:#ecfdf5}
+.rev.no{border-color:#dc2626;background:#fef2f2}
+.muted{color:#64748b}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1></header>
+<div id="quiz">
+  <div id="bar"></div>
+  <section class="card">
+    <div id="question"></div>
+    <div class="nav">
+      <button class="btn" id="prev">Previous</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </section>
+  <section class="card">
+    <div id="palette"></div>
+    <button class="btn submit" id="submit">Submit</button>
+  </section>
+</div>
+<div id="result" hidden></div>
+</main>
+
+<!-- PAPER DATA START (the only part that changes) -->
+<script>
+const PAPER = {"title":"ARP & Supplementary Charges","year":"","secondsPerQuestion":24,"marks":1,"negative":0,"questions":[{"n":1,"q":"What is the normal period for advance issue of tickets?","options":["(a) 60 days","(b) 90 days","(c) 120 days","(d) 45 days"],"answer":0},{"n":2,"q":"What is the period of advance issue of tickets to Foreign Tourist on line?","options":["(a) 120 days","(b) 180 days","(c) 365 days","(d) 210 days"],"answer":2},{"n":3,"q":"What is the period of advance issue of tickets under Tatkal Scheme?","options":["(a) One day in advance from date of Scheduled departure of train from originating Station","(b) 24 Hours in advance from date of Scheduled departure from originating Station","(c) 12 Hours in advance from date of Scheduled departure from originating Station","(d) 6 day in advance from date of Scheduled departure from originating Station"],"answer":0},{"n":4,"q":"When can UTS ticket be issued in Advance?","options":["(a) If distance is more than 200 Kms","(b) If distance is 200 Kms or more","(c) If distance is 300 Kms","(d) If distance is 250 Kms or more"],"answer":1},{"n":5,"q":"What is the period of Advance issue of UTS ticket if distance is 200 Kms or more?","options":["(a) 2 days","(b) 3 days","(c) 4 days","(d) 7 days"],"answer":1},{"n":6,"q":"When can II Class unreserved ticket be issued in advance?","options":["(a) If distance is above 200 Kms but only from nominated Stations","(b) If distance is above 500 Kms but only from originating Stations","(c) If distance is above 500 Kms but only from nominated Stations","(d) If distance is above 700 Kms but only from originating Stations"],"answer":0},{"n":7,"q":"How many days in advance can reservation be done by Rajdhani Express?","options":["(a) 90 days","(b) 120 days","(c) 60 days","(d) 365 days"],"answer":2},{"n":8,"q":"How many days in advance can reservation be done by Shatabdi Express?","options":["(a) 30 days","(b) 60 days","(c) 90 days","(d) 120 days"],"answer":1},{"n":9,"q":"How many days in advance can reservation be done by Jan-Shatabdi Express?","options":["(a) 90 days","(b) 60 days","(c) 120 days","(d) 30 days"],"answer":1},{"n":10,"q":"How many days in advance can reservation be done by Duranto Express?","options":["(a) 90 days","(b) 120 days","(c) 60 days","(d) 30 days"],"answer":2},{"n":11,"q":"How many days in advance can reservation be done by Garib Rath Express?","options":["(a) 120 days","(b) 90 days","(c) 60 days","(d) 45 days"],"answer":2},{"n":12,"q":"How many days in advance can reservation be done by Gomti Express?","options":["(a) 30 days","(b) 45 days","(c) 60 days","(d) 90 days"],"answer":0},{"n":13,"q":"Maximum period of reservation for Premium trains is—","options":["(a) 120 days","(b) 90 days","(c) 60 days","(d) 30 days"],"answer":2},{"n":14,"q":"What is ARP for certain Inter-city types of trains?","options":["(a) 15 days","(b) 30 days","(c) 45 days","(d) 60 days"],"answer":1},{"n":15,"q":"What is ARP for Delhi-Atari link Express?","options":["(a) 15 days","(b) 30 days","(c) 7 days","(d) 7 working days"],"answer":0},{"n":16,"q":"ARP stands for","options":["(a) Advance Reservation Policy","(b) Advance Reservation Period","(c) Advanced Reserved Post","(d) At Reserved Price"],"answer":1},{"n":17,"q":"Is the Reservation fee half for a child?","options":["(a) Yes","(b) No","(c) No, it is 40% less","(d) No, it is 60% less"],"answer":1},{"n":18,"q":"What is Reservation Fee for AC 1st?","options":["(a) Rs. 20/-","(b) Rs. 30/-","(c) Rs. 50/-","(d) Rs. 60/-"],"answer":3},{"n":19,"q":"What is Reservation Fee for Executive Class?","options":["(a) Rs. 30/-","(b) Rs. 50/-","(c) Rs. 150/-","(d) Rs. 60/-"],"answer":3},{"n":20,"q":"What is Reservation Fee for AC 2-Tier?","options":["(a) Rs. 20/-","(b) Rs. 50/-","(c) Rs. 40/-","(d) Rs. 60/-"],"answer":1},{"n":21,"q":"What is Reservation Fee for 1st Class?","options":["(a) Rs. 20/-","(b) Rs. 50/-","(c) Rs. 40/-","(d) Rs. 60/-"],"answer":1},{"n":22,"q":"What is Reservation Fee for AC 3-Tier?","options":["(a) Rs. 20/-","(b) Rs. 40/-","(c) Rs. 30/-","(d) Rs. 50/-"],"answer":1},{"n":23,"q":"What is Reservation Fee for AC Chair Car?","options":["(a) Rs. 30/-","(b) Rs. 40/-","(c) Rs. 50/-","(d) Rs. 60/-"],"answer":1},{"n":24,"q":"What is Reservation Fee for AC Economy?","options":["(a) Rs. 30/-","(b) Rs. 40/-","(c) Rs. 50/-","(d) Rs. 60/-"],"answer":1},{"n":25,"q":"What is Reservation Fee for Sleeper Class?","options":["(a) Rs. 20/-","(b) Rs. 30/-","(c) Rs. 45/-","(d) Rs. 50/-"],"answer":0},{"n":26,"q":"What is Reservation Fee for II Class?","options":["(a) Rs. 15/-","(b) Rs. 20/-","(c) Rs. 25/-","(d) Rs. 30/-"],"answer":0},{"n":27,"q":"Is Superfast Charge half for Child?","options":["(a) Yes","(b) No","(c) No, it is 40% less","(d) No, it is 60% less"],"answer":1},{"n":28,"q":"What is Superfast Charge for AC 1st?","options":["(a) Rs. 75/-","(b) Rs. 90/-","(c) Rs. 100/-","(d) Rs. 60/-"],"answer":0},{"n":29,"q":"What is Superfast Charge for Executive Class?","options":["(a) Rs. 60/-","(b) Rs. 75/-","(c) Rs. 90/-","(d) Rs. 100/-"],"answer":1},{"n":30,"q":"What is Superfast Charge for 1st Class?","options":["(a) Rs. 45/-","(b) Rs. 50/-","(c) Rs. 60/-","(d) Rs. 90/-"],"answer":0},{"n":31,"q":"What is Superfast Charge for AC 2-Tier?","options":["(a) Rs. 30/-","(b) Rs. 45/-","(c) Rs. 60/-","(d) Rs. 90/-"],"answer":1},{"n":32,"q":"What is Superfast Charge for AC 3-Tier?","options":["(a) Rs. 15/-","(b) Rs. 30/-","(c) Rs. 45/-","(d) Rs. 60/-"],"answer":2},{"n":33,"q":"What is Superfast Charge for AC Economy?","options":["(a) Rs. 60/-","(b) Rs. 75/-","(c) Rs. 90/-","(d) Rs. 45/-"],"answer":3},{"n":34,"q":"What is Superfast Charge for AC Chair Car?","options":["(a) Rs. 30/-","(b) Rs. 50/-","(c) Rs. 60/-","(d) Rs. 45/-"],"answer":3},{"n":35,"q":"What is Superfast Charge for Sleeper Class?","options":["(a) Rs. 20/-","(b) Rs. 30/-","(c) Rs. 45/-","(d) Rs. 50/-"],"answer":1},{"n":36,"q":"What is Superfast Charge for IInd Class?","options":["(a) Rs. 10/-","(b) Rs. 20/-","(c) Rs. 15/-","(d) Rs. 30/-"],"answer":2},{"n":37,"q":"Is TATKAL Charge half for Child?","options":["(a) Yes","(b) No","(c) 2% of basic fare","(d) 3% of basic fare"],"answer":1},{"n":38,"q":"What is TATKAL Charge for 2nd Class?","options":["(a) 10% of Basic Fare","(b) 15% of Basic Fare","(c) 20% of Basic Fare","(d) Double of Basic Fare"],"answer":0},{"n":39,"q":"What is TATKAL Charge for classes other than 2nd Class?","options":["(a) 20% of Basic Fare","(b) 30% of Basic Fare","(c) 25% of Basic Fare","(d) 15% of Basic Fare"],"answer":1},{"n":40,"q":"In which Class TATKAL Sewa is not available?","options":["(a) AC-I, 1st & AC Economy","(b) AC-I, AC-II, AC Chair Car","(c) AC Economy, AC Chair-car","(d) Executive Class, AC Chair Car"],"answer":0},{"n":41,"q":"What is minimum TATKAL Charge for 2nd Class?","options":["(a) Rs. 10/-","(b) Rs. 15/-","(c) Rs. 20/-","(d) Rs. 25/-"],"answer":0},{"n":42,"q":"What is minimum TATKAL Charge for Sleeper Class?","options":["(a) Rs. 50/-","(b) Rs. 100/-","(c) Rs. 150/-","(d) Rs. 175/-"],"answer":1},{"n":43,"q":"What is minimum TATKAL Charge for AC Chair Car?","options":["(a) Rs. 90/-","(b) Rs. 120/-","(c) Rs. 125/-","(d) Rs. 150/-"],"answer":2},{"n":44,"q":"What is minimum TATKAL Charge for AC 3-Tier?","options":["(a) Rs. 200/-","(b) Rs. 250/-","(c) Rs. 300/-","(d) Rs. 400/-"],"answer":2},{"n":45,"q":"What is minimum TATKAL Charge for AC 2-Tier?","options":["(a) Rs. 200/-","(b) Rs. 200/-","(c) Rs. 350/-","(d) Rs. 400/-"],"answer":3},{"n":46,"q":"What is minimum TATKAL Charge for Executive Class?","options":["(a) Rs. 200/-","(b) Rs. 200/-","(c) Rs. 350/-","(d) Rs. 400/-"],"answer":3},{"n":47,"q":"What is maximum TATKAL Charge for 2nd Class?","options":["(a) Rs. 15/-","(b) Rs. 20/-","(c) Rs. 30/-","(d) Rs. 40/-"],"answer":0},{"n":48,"q":"What is maximum TATKAL Charge for Sleeper Class?","options":["(a) Rs. 200/-","(b) Rs. 250/-","(c) Rs. 280/-","(d) Rs. 320/-"],"answer":0},{"n":49,"q":"What is maximum TATKAL Charge for AC Chair Car?","options":["(a) Rs. 175/-","(b) Rs. 225/-","(c) Rs. 250/-","(d) Rs. 300/-"],"answer":1},{"n":50,"q":"What is maximum TATKAL Charge for AC 3-Tier?","options":["(a) Rs. 200/-","(b) Rs. 300/-","(c) Rs. 400/-","(d) Rs. 450/-"],"answer":2},{"n":51,"q":"What is maximum TATKAL Charge for AC 2-Tier?","options":["(a) Rs. 250/-","(b) Rs. 350/-","(c) Rs. 500/-","(d) Rs. 550/-"],"answer":2},{"n":52,"q":"What is maximum TATKAL Charge for Executive Class?","options":["(a) Rs. 250/-","(b) Rs. 350/-","(c) Rs. 500/-","(d) Rs. 550/-"],"answer":2}]};
+</script>
+<!-- PAPER DATA END -->
+
+<script>
+const $ = id => document.getElementById(id);
+const Q = PAPER.questions;
+let picks, cur, end, tick;
+const name = PAPER.title + " " + PAPER.year;
+$("title").textContent = document.title = name;
+
+const head = q => (q.passage ? `<div class="text muted">${q.passage}</div>` : "") +
+  `<div class="text"><b>${q.n}.</b> ${q.q}</div>`;
+
+function show(i) {
+  cur = i;
+  const q = Q[i];
+  $("question").innerHTML = head(q) + q.options.map((o, k) =>
+    `<button class="opt${picks[i] === k ? " sel" : ""}" data-k="${k}">${o}</button>`).join("");
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === Q.length - 1;
+  [...$("palette").children].forEach((b, k) =>
+    b.className = k === i ? "cur" : picks[k] !== null ? "done" : "");
+}
+
+function clock() {
+  const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  $("bar").textContent = "Time left " + (h ? h + ":" : "") +
+    String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("bar").classList.toggle("low", s <= 60);
+  if (!s) finish();
+}
+
+function start() {
+  clearInterval(tick);
+  picks = Q.map(() => null);
+  end = Date.now() + Q.length * PAPER.secondsPerQuestion * 1000;
+  $("quiz").hidden = false;
+  $("result").hidden = true;
+  $("palette").innerHTML = Q.map((q, i) => `<button data-i="${i}">${q.n}</button>`).join("");
+  show(0);
+  tick = setInterval(clock, 500);
+  clock();
+  scrollTo(0, 0);
+}
+
+function finish() {
+  clearInterval(tick);
+  let right = 0, wrong = 0, skipped = 0, unscored = 0;
+  const review = Q.map((q, i) => {
+    const p = picks[i];
+    let cls = "", status;
+    if (q.answer === null) { unscored++; status = "Unscored"; }
+    else if (p === null) { skipped++; status = "Skipped"; }
+    else if (p === q.answer) { right++; cls = "ok"; status = "Correct"; }
+    else { wrong++; cls = "no"; status = "Wrong"; }
+    return `<section class="card rev ${cls}">${head(q)}<b>${status}</b>
+      <div>Your answer: ${p === null ? "None" : q.options[p]}</div>
+      ${q.answer === null ? "" : `<div>Correct answer: ${q.options[q.answer]}</div>`}</section>`;
+  }).join("");
+  const score = +(right * PAPER.marks - wrong * PAPER.negative).toFixed(2);
+  const max = +((Q.length - unscored) * PAPER.marks).toFixed(2);
+  $("result").innerHTML = `<section class="card"><h2>Score: ${score} / ${max}</h2>
+    <div>Correct ${right}, wrong ${wrong}, skipped ${skipped}, unscored ${unscored}</div>
+    <button class="btn primary submit" id="retake">Retake</button></section>${review}`;
+  $("retake").onclick = start;
+  $("quiz").hidden = true;
+  $("result").hidden = false;
+  scrollTo(0, 0);
+}
+
+$("question").onclick = e => {
+  const b = e.target.closest(".opt");
+  if (b) { picks[cur] = +b.dataset.k; show(cur); }
+};
+$("palette").onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => show(cur + 1);
+$("submit").onclick = finish;
+start();
+</script>
+</body>
+</html>
